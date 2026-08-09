@@ -1,6 +1,6 @@
 # Main screen
 
-This page intends to give some explanations to how features displayed in the main screen of Breezy Weather work and how they should be interpreted. Position of elements are described for a Left-to-Right display.
+This page intends to give some explanations to how features displayed in the main screen of 白い熊 天気 work and how they should be interpreted. Position of elements are described for a Left-to-Right display.
 
 Main screen shows the weather for the selected location, with an optional drawer showing location list on large display devices.
 
