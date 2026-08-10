@@ -329,9 +329,9 @@
         <item>MeteoSwiss ICON CH2</item>
         <item>GeoSphere (with ECMWF) Seamless</item>
         <item>GeoSphere C-LAEF Austria</item>
-        <item>CHMI Aladin Seamless</item>
-        <item>CHMI Aladin Central Europe 2 km</item>
-        <item>CHMI Aladin CZ 1 km</item>
+        <item>ČHMÚ ALADIN Seamless</item>
+        <item>ČHMÚ ALADIN Central Europe 2 km</item>
+        <item>ČHMÚ ALADIN Czechia 1 km</item>
     </string-array>
     <string-array name="open_meteo_weather_models_values">
         <item>best_match</item>
