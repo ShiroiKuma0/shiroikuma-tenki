@@ -59,8 +59,8 @@ class HourlyWindAdapter(
         @SuppressLint("SetTextI18n, InflateParams")
         fun onBindView(activity: BreezyActivity, location: Location, position: Int) {
             val talkBackBuilder = StringBuilder()
-            super.onBindView(activity, location, talkBackBuilder, position, location.weather!!.nextHourlyForecast)
-            val hourly = location.weather!!.nextHourlyForecast[position]
+            super.onBindView(activity, location, talkBackBuilder, position, location.weather!!.hourlyForecast)
+            val hourly = location.weather!!.hourlyForecast[position]
 
             if (hourly.wind?.isValid == true) {
                 talkBackBuilder
@@ -112,7 +112,7 @@ class HourlyWindAdapter(
     }
 
     init {
-        location.weather!!.nextHourlyForecast
+        location.weather!!.hourlyForecast
             .flatMap { listOfNotNull(it.wind?.speed?.value, it.wind?.gusts?.value) }
             .maxOrNull()
             ?.let {
@@ -120,7 +120,7 @@ class HourlyWindAdapter(
                     mHighestWindSpeed = it.toFloat()
                 }
             }
-        mHasNotableGusts = location.weather!!.nextHourlyForecast.any {
+        mHasNotableGusts = location.weather!!.hourlyForecast.any {
             it.wind?.speed != null && it.wind?.gusts != null && it.wind!!.gusts!! > it.wind!!.speed!!
         }
     }
@@ -135,10 +135,10 @@ class HourlyWindAdapter(
     }
 
     override fun getItemCount(): Int {
-        return location.weather!!.nextHourlyForecast.size
+        return location.weather!!.hourlyForecast.size
     }
 
-    override fun isValid(location: Location) = location.weather!!.nextHourlyForecast.any {
+    override fun isValid(location: Location) = location.weather!!.hourlyForecast.any {
         it.wind?.speed != null
     }
 
