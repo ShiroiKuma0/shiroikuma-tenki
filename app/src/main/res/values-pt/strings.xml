@@ -823,7 +823,7 @@
     <string name="settings_weather_source_no_longer_exists">%s (já não existe)</string>
     <string name="settings_main_background_title">Papel de parede baseado no clima</string>
     <string name="settings_regional_preference">Preferência regional</string>
-    <string name="content_provider_permission_label">Ler dados do Breezy Weather</string>
+    <string name="content_provider_permission_label">Ler dados do 白い熊 天気</string>
     <string name="message_source_non_free_network_title">Esta fonte requer a versão Padrão da aplicação</string>
     <string name="action_reset_to_default">Redefinir para os valores predefinidos</string>
     <string name="message_source_non_free_network_content">Está a utilizar a versão Freenet da aplicação, que só suporta fontes alojadas numa rede gratuita. Para continuar a utilizar esta fonte, volte à versão Padrão. Caso contrário, escolha uma fonte diferente.</string>
@@ -832,6 +832,6 @@
     <string name="settings_weather_source_non_freenet">%s (serviço de rede pago)</string>
     <string name="settings_source_api_key_invalid">O valor não está no formato esperado</string>
     <string name="settings_appearance_dark_mode_custom">Modo escuro de %1$s às %2$s</string>
-    <string name="content_provider_permission_description">obter informações meteorológicas do Breezy Weather, incluindo as coordenadas dos seus locais, como a sua localização atual, caso a tenha adicionado</string>
+    <string name="content_provider_permission_description">obter informações meteorológicas do 白い熊 天気, incluindo as coordenadas dos seus locais, como a sua localização atual, caso a tenha adicionado</string>
     <string name="common_weather_text_mostly_cloudy">Predominantemente nublado</string>
 </resources>
