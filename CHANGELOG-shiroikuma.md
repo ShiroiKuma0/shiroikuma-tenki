@@ -10,6 +10,14 @@ Releases are named `<upstream version>+NNN`; each section says which upstream re
 
 ### 白い熊 天気
 
+- **The location search runs as you type.** It waits until typing pauses (0.6 s, at least two
+  letters), so fast typing never fires a request per key; a newer query cancels the one still
+  running, and the request is built and sent off the UI thread, so the screen never freezes.
+  Enter still searches at once.
+- Build numbering: the version code is now the tracked `FORK_VERSION_CODE`, raised by one per
+  build; `buildFork` refuses to overwrite an APK already in `~/tmp`. Our history moved into this
+  file; upstream's `CHANGELOG.md` is theirs again.
+
 ## 6.2.2+009 — 2026-09-28
 
 ### 白い熊 天気

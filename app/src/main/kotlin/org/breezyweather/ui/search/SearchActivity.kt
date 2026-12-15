@@ -52,6 +52,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,6 +91,7 @@ import org.breezyweather.ui.settings.preference.composables.RadioButton
 import org.breezyweather.ui.tenki.TextButton
 import org.breezyweather.ui.theme.compose.BreezyWeatherTheme
 import javax.inject.Inject
+import kotlinx.coroutines.delay
 
 @AndroidEntryPoint
 class SearchActivity : BreezyActivity() {
@@ -123,6 +125,18 @@ class SearchActivity : BreezyActivity() {
         var latestTextSearch by rememberSaveable { mutableStateOf("") }
         val locationSearchSourceState = viewModel.locationSearchSource.collectAsState()
         val locationSearchSource = sourceManager.getLocationSearchSourceOrDefault(locationSearchSourceState.value)
+
+        // shiroikuma fork: search as you type, lazily. Every keystroke restarts this effect, which
+        // cancels the previous wait, so nothing is requested until typing pauses. The request
+        // itself runs on the IO thread and the previous one is cancelled, so fast typing never
+        // queues requests or blocks the screen. Enter still searches at once.
+        LaunchedEffect(text) {
+            val query = text.trim()
+            if (query.length < LIVE_SEARCH_MIN_LENGTH || query == latestTextSearch.trim()) return@LaunchedEffect
+            delay(LIVE_SEARCH_DEBOUNCE_MS)
+            viewModel.requestLocationList(query)
+            latestTextSearch = query
+        }
 
         Material3Scaffold(
             bottomBar = {
@@ -176,7 +190,7 @@ class SearchActivity : BreezyActivity() {
                             if (it.isNotEmpty()) {
                                 hideKeyboard()
                                 viewModel.requestLocationList(it)
-                                latestTextSearch = it
+                                latestTextSearch = it.trim()
                             }
                         },
                         onQueryChange = { text = it },
@@ -387,5 +401,10 @@ class SearchActivity : BreezyActivity() {
 
     companion object {
         const val KEY_LOCATION = "location"
+
+        // shiroikuma fork: how long typing must pause before the live search runs, and the
+        // shortest query worth sending.
+        private const val LIVE_SEARCH_DEBOUNCE_MS = 600L
+        private const val LIVE_SEARCH_MIN_LENGTH = 2
     }
 }
