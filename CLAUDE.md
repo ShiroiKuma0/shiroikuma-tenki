@@ -7,14 +7,10 @@ LGPL-3.0). Renamed to `shiroikuma.tenki` / **白い熊 天気** so it installs s
 This repo (`ShiroiKuma0/shiroikuma-tenki`) is a fork. We track upstream **release tags** on `main` and
 layer our customizations on `custom`.
 
-## Read this first
-
-Before any work, read **`.claude/skills/build-apk/SKILL.md`** (canonical build + delivery) and
-**`.claude/skills/upstream-new-version/SKILL.md`** (upstream sync + rebase, with the mandatory
-proceed-gated upstream-changes table). Publishing a release uses the **global** `/publish-version`
-skill — this repo has no local copy.
-
 ## Fork workflow — READ THIS FIRST
+
+Sync, commit and release are the global skills “up”, “c”, “p”, with the sheet
+`~/.claude/skills/up/repos/shiroikuma-tenki.md`.
 
 ### Git remotes & branches
 
@@ -39,7 +35,7 @@ enough and the global **`git-versioning`** skill does **not** apply here.
 | Launcher label | `@string/brand_name` (not upstream's per-locale `app_name`) | `app/src/main/AndroidManifest.xml` → `MainActivity` |
 | App icon | black-yellow traced four-blade pinwheel (yellow `#FFFF00` line-art on black), cut by `tools/icon/emit_launcher.py` | `app/src/res_fork/**` (`drawable/ic_launcher_{background,foreground}.xml`, `mipmap-*/ic_launcher*.webp`), `app/src/main/ic_launcher-playstore.png`, `design/shiroikuma-tenki-icon.svg` |
 | Weather icons | two black-yellow packs — **traced** (line-art, the default) and **full** (filled) — cut by `tools/icon/emit_weather_icons.py`; upstream's stays selectable as **Breezy Weather** | `app/src/res_fork/drawable/tenki_{traced,full}_*`, `app/src/res_fork/xml/tenki_icon_provider_*_filter.xml`, `tenki/TenkiResourceProvider.kt` |
-| Version tail | `versionName = "<upstream>+NNN"`, `versionCode = <upstream code>*10000+N` | `app/build.gradle.kts` fork blocks |
+| Version tail | `versionName = "<upstream>+NNN"`, `versionCode = FORK_VERSION_CODE` | `gradle.properties`, `app/build.gradle.kts` fork blocks |
 | Signing | gitignored `keystore.properties` → `~/.android-keystores/shiroikuma-tenki.jks` (alias `tenki`) | `app/build.gradle.kts` `signingConfigs` |
 | Fork links | our repo everywhere the app links out | `gradle.properties` → the `app.*` block |
 | De-branding | our name + our GitHub links everywhere user-visible | About / Help / Settings screens, `values*/strings.xml`, root docs |
@@ -48,7 +44,7 @@ enough and the global **`git-versioning`** skill does **not** apply here.
 
 ### The 白い熊 天気 UI page
 
-Our one feature so far, in the kxkb page grammar (see also the sister implementations in
+Our UI page, in the kxkb page grammar (see also the sister implementations in
 `~/git/shiroikuma-mise` and `~/git/shiroikuma-kojiki`, which this follows deliberately).
 
 | File | Role |
@@ -74,7 +70,7 @@ and real counts, never a percentage.
 
 **We deliberately do not hold `MANAGE_EXTERNAL_STORAGE`** — a weather app has no business with
 All-Files-Access. So the contract's `path` extra is honoured only if the grant happens to exist, and
-otherwise the export lands in the SAF folder set on the UI page; with neither, the reply is
+otherwise the export lands in the SAF directory set on the UI page; with neither, the reply is
 `ERROR:no-directory` (or `ERROR:no-storage-access` when a `path` was asked for and cannot be used).
 
 ### The weather-icon packs
@@ -125,7 +121,7 @@ Do not decide these unilaterally; raise them when the topic comes up.
 
 | Question | Where it stands |
 | --- | --- |
-| Add `MANAGE_EXTERNAL_STORAGE` so 保存復元's `path` extra works like the other sister apps? | Declined for now — the export goes to the SAF folder set on the UI page instead |
+| Add `MANAGE_EXTERNAL_STORAGE` so 保存復元's `path` extra works like the other sister apps? | Declined for now — the export goes to the SAF directory set on the UI page instead |
 | The "get icon packs" link still points at `breezy-weather/breezy-weather-icon-packs` | Left as-is: a functional resource, not branding |
 | Air-quality / UV colour scales | Left semantic (the colour is the reading); flagged to 白い熊, not vetoed |
 
@@ -174,37 +170,22 @@ from `config-fork/`. **Never pass `-Pbreezy`** — upstream's licence forbids re
 APKs with the brand config enabled, and `LICENSE_ADDITIONAL` requires modified versions to be marked
 as different from the original.
 
-### CHANGELOG.md is unified — never fork it, never overwrite upstream's
+### Changelog
 
-`CHANGELOG.md` carries **both** histories in one file: our releases at the very top, then upstream's
-own changelog below, byte for byte as they wrote it. There is no separate fork changelog.
-
-- **Our block sits above upstream's `# Old changelogs` preamble.** That placement is load-bearing:
-  upstream inserts each new release directly *under* that preamble, so keeping ours strictly above it
-  means the two never touch and a rebase merges the file cleanly instead of conflicting every sync.
-  If `/upstream-new-version` ever does conflict here, the resolution is "keep both blocks, ours still
-  on top" — never drop or re-order upstream's entries.
-- **Editing upstream's text is a bug.** After adding a release the diff must be a pure insertion:
-  `git diff CHANGELOG.md | grep -c '^-[^-]'` → `0`.
-- Fork entries are `## 白い熊 天気 <tag> — <YYYY-MM-DD>`, newest first, each naming the upstream
-  release it is built on, and are **per-release deltas** — only `6.2.1+009`, the first, lists
-  everything.
-- The same text goes in the GitHub release notes. The **global `/publish-version` skill** does both.
+Ours is `CHANGELOG-shiroikuma.md` (rule shape: `## <version> — <date>`, `### 白い熊 天気`,
+`### Upstream Breezy Weather …`); upstream's `CHANGELOG.md` is never touched.
 
 ### Versioning & APK naming
 
 - The upstream base lives in `app/build.gradle.kts` `defaultConfig` as upstream's own
-  `versionCode = 60201` / `versionName = "6.2.1"` literals. Our fork lines sit **immediately after**
-  them and multiply/append, so a rebase brings the new base in automatically.
-  **Never hand-edit those two literals.**
-- `BUILD_NUMBER` (in `gradle.properties`) is our per-build `N`:
-  `versionName = "<upstream name>+<N zero-padded to 3>"` (e.g. `6.2.1+001`),
-  `versionCode = <upstream code> * 10000 + N` (plain integer, e.g. `602010001`).
-  The `buildFork` task bumps `BUILD_NUMBER` after every successful build; `/upstream-new-version`
-  resets it to `1` on every sync, so `+N` always reads as "our Nth build on this upstream base".
+  `versionCode` / `versionName` literals. **Never hand-edit those two literals.**
+- `BUILD_NUMBER` (in `gradle.properties`) is the `N` of the next build:
+  `versionName = "<upstream name>+<N zero-padded to 3>"`; it restarts at `+000` on a new tag.
+- `FORK_VERSION_CODE` (in `gradle.properties`) is the versionCode of the next build — a plain
+  number, raised by one per build by `buildFork`, never reset and never computed.
 - APK: `shiroikuma-tenki_<versionName>_arm64-v8a.apk`, copied to `~/tmp/`. Upstream splits the
-  release per ABI (plus a universal APK); we ship the **arm64-v8a** split. The versionName contains
-  no `_`, so the `shiroikuma-tenki_*.apk` globs in `/adb-push`, `/scp` and `/publish-version` resolve.
+  release per ABI (plus a universal APK); we ship the **arm64-v8a** split. `buildFork` refuses to
+  overwrite an APK already in `~/tmp/`.
 
 ### Build commands
 
@@ -249,17 +230,14 @@ Multi-module Gradle build: `:app` (UI, sources, widgets, notifications), `:data`
 - **Never pass `-Pbreezy`** (see above) — it would ship upstream's brand, which the licence forbids.
 - **Never rename the `org.breezyweather` code namespace** — only `applicationId` differs; renaming
   would make every rebase a mass-conflict.
-- **Never commit/push unprompted.** Build, deliver, and stop; 白い熊 tests. Commit + push only on
-  their explicit **"Push"**. After a rebase, `custom` needs `git push --force-with-lease origin custom`.
+- **Never commit/push unprompted.** Build, deliver, and stop; 白い熊 tests. Commit + push only
+  through “c” (or “p”).
 - `keystore.properties`, `local.properties` and `*.jks` are gitignored — never commit them.
 - **Always run `adb`, `scp` and `git status`/`git diff` with `dangerouslyDisableSandbox: true`**
   (the sandbox blocks adb's server socket and invents phantom untracked files at the repo root).
 - **After ANY functional change, build and deliver automatically** — the global `/after-build`
-  standing authorization; never wait for "build it". Every build bumps `BUILD_NUMBER`; never
+  standing authorization; never wait for "build it". Every build raises the counters; never
   overwrite or delete an older APK, in `~/tmp/` or on the phone.
-- On a new upstream release tag, run the **`upstream-new-version`** skill — it presents the
-  proceed-gated feature table **before** any rebasing, then rebases, resets `BUILD_NUMBER=1`, and
-  builds the new `+001`.
 
 ## Commit convention — no Claude attribution
 
