@@ -21,6 +21,7 @@ import breezyweather.domain.location.model.Location
 import breezyweather.domain.location.model.LocationAddressInfo
 import breezyweather.domain.source.SourceFeature
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.observers.DisposableObserver
 import org.breezyweather.BuildConfig
@@ -49,8 +50,11 @@ class SearchActivityRepository @Inject internal constructor(
         locationSearchSource: String,
         callback: (t: Pair<List<LocationAddressInfo>?, RefreshErrorType?>?, done: Boolean) -> Unit,
     ) {
-        mRefreshHelper
-            .requestSearchLocations(context, query, locationSearchSource)
+        // shiroikuma fork: built inside defer, so that a source which does its work while building
+        // the Observable (a geocoder, an offline lookup) runs on the IO thread, never on the UI
+        // thread while 白い熊 is typing.
+        Observable
+            .defer { mRefreshHelper.requestSearchLocations(context, query, locationSearchSource) }
             .compose(SchedulerTransformer.create())
             .subscribe(
                 ObserverContainer(
