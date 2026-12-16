@@ -34,7 +34,6 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -45,6 +44,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -238,14 +238,14 @@ class LiveWallpaperConfigActivity : BreezyActivity() {
                     .width(with(LocalDensity.current) { textFieldSize.value.width.toDp() })
             ) {
                 names.forEachIndexed { index, item ->
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = item,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                        },
+                    // shiroikuma fork: the house menu look, the value in use in the thick frame
+                    org.breezyweather.ui.common.composables.TenkiMenuPill(
+                        label = item,
+                        icon = null,
+                        chosen = values[index] == currentVal.value,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
                         onClick = {
                             currentVal.value = values[index]
                             expanded.value = false

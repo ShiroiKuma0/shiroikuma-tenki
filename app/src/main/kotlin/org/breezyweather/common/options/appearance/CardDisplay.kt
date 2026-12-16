@@ -35,6 +35,9 @@ enum class CardDisplay(
         R.string.daily_forecast,
         { activity -> IntentHelper.startDailyTrendDisplayManageActivity(activity) }
     ),
+    // shiroikuma fork: the long-term averages, drawn like the daily forecast
+    CARD_CLIMATE("climate", R.string.tenki_climate_averages),
+    CARD_CLIMATE_YEAR("climate_year", R.string.tenki_climate_year),
     CARD_HOURLY_FORECAST(
         "hourly_forecast",
         R.string.hourly_forecast,

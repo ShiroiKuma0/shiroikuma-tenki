@@ -23,19 +23,13 @@
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
-            <androidx.appcompat.widget.AppCompatImageButton
-                android:id="@+id/sort_button"
-                android:src="@drawable/ic_drag"
-                android:tint="?attr/colorPrimary"
-                android:layout_margin="0dp"
-                android:contentDescription="@string/settings_items_drag_to_sort"
-                style="@style/material_image_button"
-                tools:ignore="ContentDescription" />
-
+            <!-- shiroikuma fork: the name first, then the weather icon, the drag handle at the
+                 right edge — so a narrow list pane still shows most of the name. -->
             <LinearLayout
                 android:id="@+id/content"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:orientation="vertical">
 
                 <RelativeLayout
@@ -43,14 +37,15 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/normal_margin"
                     android:layout_marginBottom="@dimen/normal_margin"
-                    android:layout_marginEnd="@dimen/normal_margin"
+                    android:layout_marginStart="@dimen/normal_margin"
                     tools:ignore="UseCompoundDrawables">
 
                     <ImageView
                         android:id="@+id/weather_icon"
                         android:layout_width="@dimen/small_weather_icon_size"
                         android:layout_height="@dimen/small_weather_icon_size"
-                        android:layout_marginEnd="@dimen/small_margin"
+                        android:layout_marginStart="@dimen/small_margin"
+                        android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
                         tools:src="@drawable/weather_clear_day"
                         tools:ignore="ContentDescription" />
@@ -59,7 +54,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_centerVertical="true"
-                        android:layout_toEndOf="@id/weather_icon"
+                        android:layout_toStartOf="@id/weather_icon"
                         android:orientation="vertical">
 
                         <TextView
@@ -89,6 +84,15 @@
                 </RelativeLayout>
 
             </LinearLayout>
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/sort_button"
+                android:src="@drawable/ic_drag"
+                android:tint="?attr/colorPrimary"
+                android:layout_margin="0dp"
+                android:contentDescription="@string/settings_items_drag_to_sort"
+                style="@style/material_image_button"
+                tools:ignore="ContentDescription" />
 
         </LinearLayout>
 

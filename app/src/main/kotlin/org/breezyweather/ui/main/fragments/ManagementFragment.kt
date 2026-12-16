@@ -479,6 +479,7 @@ open class ManagementFragment : MainModuleFragment(), TouchReactor {
                 SecondarySourcesPreference(
                     sourceManager = (requireActivity() as MainActivity).sourceManager,
                     location = it,
+                    openPicker = viewModel.sourcesPickerFeature.value,
                     onClose = { newLocation: Location? ->
                         viewModel.closeChooseWeatherSourcesDialog()
 
@@ -563,10 +564,11 @@ open class ManagementFragment : MainModuleFragment(), TouchReactor {
             }
         recyclerView = RecyclerView(requireContext())
         recyclerView.adapter = adapter
-        recyclerView.layoutManager = LinearLayoutManager(
+        recyclerView.layoutManager = ClippedCardsLayoutManager(
             requireActivity(),
-            RecyclerView.VERTICAL,
-            false
+            // The cards' natural width: what they get in the narrowest default list pane (280 dp,
+            // less the 16 dp margin on each side).
+            minItemWidth = (248 * resources.displayMetrics.density).toInt()
         ).also { layout = it }
         while (recyclerView.itemDecorationCount > 0) {
             recyclerView.removeItemDecorationAt(0)
@@ -740,6 +742,38 @@ open class ManagementFragment : MainModuleFragment(), TouchReactor {
                     )
                 }
             }
+        )
+    }
+}
+
+/**
+ * shiroikuma fork: the location cards never get narrower than their natural width. When the
+ * divider is dragged further left, the cards keep their size and are cut off under the split, as
+ * Jami's chat list is: the drag handle goes first, then the weather icon, the name last — instead
+ * of every card squeezing its name down to "…".
+ */
+private class ClippedCardsLayoutManager(
+    context: android.content.Context,
+    private val minItemWidth: Int,
+) : LinearLayoutManager(context, RecyclerView.VERTICAL, false) {
+    private val decorInsets = android.graphics.Rect()
+
+    override fun measureChildWithMargins(child: android.view.View, widthUsed: Int, heightUsed: Int) {
+        if (width - paddingLeft - paddingRight >= minItemWidth) {
+            super.measureChildWithMargins(child, widthUsed, heightUsed)
+            return
+        }
+        val lp = child.layoutParams as RecyclerView.LayoutParams
+        calculateItemDecorationsForChild(child, decorInsets)
+        val horizontal = lp.leftMargin + lp.rightMargin + decorInsets.left + decorInsets.right
+        val vertical = paddingTop + paddingBottom + lp.topMargin + lp.bottomMargin +
+            decorInsets.top + decorInsets.bottom + heightUsed
+        child.measure(
+            android.view.View.MeasureSpec.makeMeasureSpec(
+                (minItemWidth - horizontal).coerceAtLeast(0),
+                android.view.View.MeasureSpec.EXACTLY
+            ),
+            getChildMeasureSpec(height, heightMode, vertical, lp.height, canScrollVertically())
         )
     }
 }

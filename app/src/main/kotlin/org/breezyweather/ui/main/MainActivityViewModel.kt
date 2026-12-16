@@ -29,6 +29,13 @@ import breezyweather.domain.location.model.Location
 import com.google.maps.android.SphericalUtil
 import com.google.maps.android.model.LatLng
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.launch
+import org.breezyweather.tenki.TenkiRefreshProgress
+import org.breezyweather.tenki.climate.TenkiClimate
+import org.breezyweather.domain.location.model.getPlace
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.runBlocking
@@ -81,6 +88,10 @@ class MainActivityViewModel @Inject constructor(
 
     private val _dialogChooseWeatherSourcesOpen = MutableStateFlow(false)
     val dialogChooseWeatherSourcesOpen = _dialogChooseWeatherSourcesOpen.asStateFlow()
+
+    // shiroikuma fork: the picker to open on top of the sources dialog ("hourly", "daily"), if any
+    private val _sourcesPickerFeature = MutableStateFlow<String?>(null)
+    val sourcesPickerFeature = _sourcesPickerFeature.asStateFlow()
 
     private val _dialogChooseDebugLocationOpen = MutableStateFlow(false)
     val dialogChooseDebugLocationOpen = _dialogChooseDebugLocationOpen.asStateFlow()
@@ -165,7 +176,8 @@ class MainActivityViewModel @Inject constructor(
     /**
      * @param location: If null, will create a location of type currentPosition
      */
-    fun openChooseWeatherSourcesDialog(location: Location) {
+    fun openChooseWeatherSourcesDialog(location: Location, feature: String? = null) {
+        _sourcesPickerFeature.value = feature
         _selectedLocation.value = location
         _dialogChooseWeatherSourcesOpen.value = true
     }
@@ -173,6 +185,7 @@ class MainActivityViewModel @Inject constructor(
     fun closeChooseWeatherSourcesDialog() {
         _dialogChooseWeatherSourcesOpen.value = false
         _selectedLocation.value = null
+        _sourcesPickerFeature.value = null
     }
 
     fun openChooseDebugLocationDialog() {
@@ -391,13 +404,7 @@ class MainActivityViewModel @Inject constructor(
                 .weatherManualUpdateLastTimestamp = Date().time
             SettingsManager.getInstance(getApplication())
                 .weatherManualUpdateLastLocationId = locationToCheck.formattedId
-            viewModelScope.launchIO {
-                getWeather(
-                    getApplication(),
-                    locationToCheck,
-                    this@MainActivityViewModel
-                )
-            }
+            startTrackedRefresh(locationToCheck, triggeredByUser)
             return
         }
 
@@ -417,13 +424,7 @@ class MainActivityViewModel @Inject constructor(
                 .weatherManualUpdateLastTimestamp = Date().time
             SettingsManager.getInstance(getApplication())
                 .weatherManualUpdateLastLocationId = locationToCheck.formattedId
-            viewModelScope.launchIO {
-                getWeather(
-                    getApplication(),
-                    locationToCheck,
-                    this@MainActivityViewModel
-                )
-            }
+            startTrackedRefresh(locationToCheck, triggeredByUser)
         } else {
             updating = false
             locationPermissionsRequest.value = PermissionsRequest(
@@ -432,6 +433,74 @@ class MainActivityViewModel @Inject constructor(
                 triggeredByUser
             )
         }
+    }
+
+    // shiroikuma fork: the refresh the reader asked for, so that the progress dialog can stop it
+    private var refreshJob: Job? = null
+
+    private fun startTrackedRefresh(location: Location, triggeredByUser: Boolean) {
+        val context = getApplication<Application>()
+        // Only a refresh the reader asked for opens the dialog; the one the app starts by itself
+        // on opening a stale location stays as quiet as it always was
+        if (!triggeredByUser) {
+            refreshJob = viewModelScope.launchIO { getWeather(context, location, this@MainActivityViewModel) }
+            return
+        }
+        TenkiRefreshProgress.begin(
+            location.getPlace(context),
+            context.getString(R.string.tenki_refresh_location),
+            context.getString(R.string.tenki_refresh_assemble)
+        )
+        trackClimate(context, location)
+        refreshJob = viewModelScope.launch(Dispatchers.IO + TenkiRefreshProgress.Tracker()) {
+            getWeather(context, location, this@MainActivityViewModel)
+        }
+    }
+
+    /**
+     * shiroikuma fork: the long-term averages as a step of the dialog — saved ones say when they
+     * were downloaded (they are kept a year), missing ones are downloaded and show how far it got.
+     */
+    private fun trackClimate(context: Application, location: Location) {
+        val key = TenkiRefreshProgress.KEY_CLIMATE
+        val name = context.getString(R.string.tenki_climate_averages)
+        TenkiClimate.fetchedAt(context, location)?.let { at ->
+            val date = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(at))
+            TenkiRefreshProgress.add(key, name, context.getString(R.string.tenki_refresh_climate_saved, date))
+            TenkiRefreshProgress.set(key, TenkiRefreshProgress.Status.FRESH)
+            return
+        }
+        TenkiRefreshProgress.add(key, name, context.getString(R.string.tenki_climate_loading))
+        TenkiRefreshProgress.set(key, TenkiRefreshProgress.Status.RUNNING)
+        TenkiClimate.ensure(
+            context,
+            location,
+            onProgress = {
+                TenkiClimate.progressOf(location)?.let {
+                    TenkiRefreshProgress.detail(
+                        key,
+                        context.getString(
+                            if (it.paused) R.string.tenki_refresh_climate_paused else R.string.tenki_refresh_climate_piece,
+                            it.done + 1,
+                            it.total,
+                            it.years
+                        )
+                    )
+                }
+            }
+        ) {
+            val ok = TenkiClimate.cached(context, location) != null
+            if (!ok) TenkiRefreshProgress.detail(key, TenkiClimate.errorOf(location))
+            TenkiRefreshProgress.set(key, if (ok) TenkiRefreshProgress.Status.DONE else TenkiRefreshProgress.Status.FAILED)
+        }
+    }
+
+    /** shiroikuma fork: Cancel in the progress dialog — stop the requests, keep the weather we had. */
+    fun cancelRefresh() {
+        refreshJob?.cancel()
+        refreshJob = null
+        TenkiRefreshProgress.finish(cancelled = true)
+        cancelRequest()
     }
 
     fun cancelRequest() {
@@ -704,7 +773,21 @@ class MainActivityViewModel @Inject constructor(
         location: Location,
         callback: WeatherRequestCallback,
     ) {
+        val tracked = TenkiRefreshProgress.isTracked()
+        // shiroikuma fork: a cancelled refresh reports nothing — the weather on screen stays as it was
+        val job = currentCoroutineContext()[Job]
+        val done: (Location, List<RefreshError>) -> Unit = { result, errors ->
+            if (job?.isActive != false) {
+                if (tracked) TenkiRefreshProgress.set(TenkiRefreshProgress.KEY_ASSEMBLE, TenkiRefreshProgress.Status.RUNNING)
+                callback.onCompleted(result, errors)
+                if (tracked) {
+                    TenkiRefreshProgress.set(TenkiRefreshProgress.KEY_ASSEMBLE, TenkiRefreshProgress.Status.DONE)
+                    TenkiRefreshProgress.finish(cancelled = false)
+                }
+            }
+        }
         try {
+            if (tracked) TenkiRefreshProgress.set(TenkiRefreshProgress.KEY_LOCATION, TenkiRefreshProgress.Status.RUNNING)
             val locationPositionErrors = if (location.isCurrentPosition) {
                 refreshHelper.updateCurrentCoordinates(context, false)
             } else {
@@ -712,6 +795,16 @@ class MainActivityViewModel @Inject constructor(
             }
 
             val locationResult = refreshHelper.getLocation(context, location)
+            if (tracked) {
+                TenkiRefreshProgress.set(
+                    TenkiRefreshProgress.KEY_LOCATION,
+                    if (locationPositionErrors.isEmpty() && locationResult.errors.isEmpty()) {
+                        TenkiRefreshProgress.Status.DONE
+                    } else {
+                        TenkiRefreshProgress.Status.FAILED
+                    }
+                )
+            }
             if (locationResult.location.isUsable && !locationResult.location.needsGeocodeRefresh) {
                 val ignoreCaching = SphericalUtil.computeDistanceBetween(
                     LatLng(locationResult.location.latitude, locationResult.location.longitude),
@@ -724,12 +817,12 @@ class MainActivityViewModel @Inject constructor(
                         location.latitude != locationResult.location.latitude,
                     ignoreCaching
                 )
-                callback.onCompleted(
+                done(
                     locationResult.location.copy(weather = weatherResult.weather),
                     locationPositionErrors + locationResult.errors + weatherResult.errors
                 )
             } else {
-                callback.onCompleted(
+                done(
                     locationResult.location,
                     locationPositionErrors + locationResult.errors
                 )
@@ -737,7 +830,7 @@ class MainActivityViewModel @Inject constructor(
         } catch (e: Throwable) {
             // Should never happen
             e.printStackTrace()
-            callback.onCompleted(
+            done(
                 location,
                 listOf(RefreshError(RefreshErrorType.DATA_REFRESH_FAILED))
             )

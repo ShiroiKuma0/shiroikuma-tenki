@@ -6,6 +6,8 @@
 
 package org.breezyweather.ui.tenki
 
+import org.breezyweather.R
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -32,8 +34,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -152,12 +152,12 @@ fun TenkiColorPickerDialog(
         },
         confirmButton = {
             TextButton(onClick = { onPicked(current) }) {
-                Text("OK", color = Color(ui.accentColor))
+                Text(stringResource(android.R.string.ok), color = Color(ui.accentColor))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = Color(ui.textDimColor))
+                Text(stringResource(R.string.tenki_ui_cancel), color = Color(ui.textDimColor))
             }
         }
     )
@@ -216,7 +216,7 @@ fun TenkiFontPickerDialog(onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         containerColor = Color(ui.surface),
         modifier = Modifier.tenkiBorder(ui, Color(ui.borderColor)),
-        title = { Text("Font", color = Color(ui.accentColor), fontWeight = FontWeight.Bold) },
+        title = { Text(stringResource(R.string.tenki_ui_font), color = Color(ui.accentColor), fontWeight = FontWeight.Bold) },
         text = {
             LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
                 items(options) { option ->
@@ -251,7 +251,7 @@ fun TenkiFontPickerDialog(onDismiss: () -> Unit) {
                                 }
                             ) {
                                 Text(
-                                    "Remove",
+                                    stringResource(R.string.tenki_font_remove),
                                     color = Color(ui.warnColor),
                                     fontSize = ui.labelSize.sp
                                 )
@@ -267,11 +267,11 @@ fun TenkiFontPickerDialog(onDismiss: () -> Unit) {
                     importLauncher.launch(arrayOf("font/*", "application/octet-stream"))
                 }
             ) {
-                Text("Import font…", color = Color(ui.accentColor))
+                Text(stringResource(R.string.tenki_font_import), color = Color(ui.accentColor))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Close", color = Color(ui.textDimColor)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.tenki_backup_close), color = Color(ui.textDimColor)) }
         }
     )
 }
@@ -279,7 +279,7 @@ fun TenkiFontPickerDialog(onDismiss: () -> Unit) {
 // ------------------------------------------------------------- export / import
 
 /**
- * The Export / Import panel, in the Kōjiki flow and the kxkb box look: the backup folder as its
+ * The Export / Import panel, in the Kōjiki flow and the kxkb box look: the backup directory as its
  * own tappable box (red until it is set), the newest backup found there, a category checklist, and
  * an ArcaneChat-style button bar — Cancel alone on the left, Import and Export grouped right, all
  * fully round pills.
@@ -331,13 +331,17 @@ fun TenkiExportImportPanel(onDismiss: () -> Unit, onFinishedAndClose: () -> Unit
                 val restored = TenkiBackup.restore(context, bytes, selected)
                 ui.reload()
                 InfoState(
-                    title = "Import finished",
-                    message = "$restored categories restored.",
+                    title = context.getString(R.string.tenki_backup_import_done),
+                    message = context.resources.getQuantityString(R.plurals.tenki_backup_restored, restored, restored),
                     success = true,
                     restart = true
                 )
             }.getOrElse {
-                InfoState("Import failed", it.message ?: "Unknown error", success = false)
+                InfoState(
+                    context.getString(R.string.tenki_backup_import_failed),
+                    it.message ?: context.getString(R.string.tenki_backup_unknown_error),
+                    success = false
+                )
             }
         }
     }
@@ -348,7 +352,7 @@ fun TenkiExportImportPanel(onDismiss: () -> Unit, onFinishedAndClose: () -> Unit
         modifier = Modifier.tenkiBorder(ui, Color(ui.borderColor)),
         title = {
             Text(
-                text = "Export / Import",
+                text = stringResource(R.string.tenki_ui_sec_backup),
                 color = Color(ui.accentColor),
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.fillMaxWidth(),
@@ -358,14 +362,13 @@ fun TenkiExportImportPanel(onDismiss: () -> Unit, onFinishedAndClose: () -> Unit
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    text = "Carry every setting to another install: tick what to take, then Export " +
-                        "to the backup folder or Import from a backup file.",
+                    text = stringResource(R.string.tenki_backup_intro),
                     color = Color(ui.textDimColor),
                     fontSize = ui.labelSize.sp
                 )
                 Spacer(Modifier.height(10.dp))
 
-                // Backup folder — red until it is set, yellow once it is.
+                // Backup directory — red until it is set, yellow once it is.
                 Box(
                     Modifier
                         .fillMaxWidth()
@@ -380,13 +383,13 @@ fun TenkiExportImportPanel(onDismiss: () -> Unit, onFinishedAndClose: () -> Unit
                 ) {
                     Column {
                         Text(
-                            text = "Backup folder",
+                            text = stringResource(R.string.tenki_backup_dir),
                             color = Color(ui.textDimColor),
                             fontSize = ui.labelSize.sp
                         )
                         Text(
                             text = if (ui.exportDir.isBlank()) {
-                                "No backup directory set — tap to choose one"
+                                stringResource(R.string.tenki_backup_dir_choose)
                             } else {
                                 TenkiBackup.treeDisplayName(context, Uri.parse(ui.exportDir))
                                     ?: Uri.decode(ui.exportDir.substringAfterLast('/'))
@@ -401,8 +404,8 @@ fun TenkiExportImportPanel(onDismiss: () -> Unit, onFinishedAndClose: () -> Unit
                 }
                 Text(
                     text = lastBackup?.let {
-                        "Last backup: ${it.first} (${TenkiBackup.formatTimestamp(it.second)})"
-                    } ?: "No backup found in this folder yet",
+                        stringResource(R.string.tenki_backup_last, it.first, TenkiBackup.formatTimestamp(it.second))
+                    } ?: stringResource(R.string.tenki_backup_none),
                     color = Color(ui.textDimColor),
                     fontSize = ui.labelSize.sp,
                     modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
@@ -416,20 +419,17 @@ fun TenkiExportImportPanel(onDismiss: () -> Unit, onFinishedAndClose: () -> Unit
                             .clickable { checks[cat] = !(checks[cat] ?: false) },
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Checkbox(
-                            checked = checks[cat] ?: false,
-                            onCheckedChange = { checks[cat] = it },
-                            colors = CheckboxDefaults.colors(
-                                checkedColor = Color(ui.accentColor),
-                                uncheckedColor = Color(ui.borderColor),
-                                checkmarkColor = Color(ui.background)
-                            )
-                        )
+                        // The house switch, never a check box
                         Text(
-                            text = cat.label,
+                            text = stringResource(cat.title),
                             color = Color(ui.textColor),
-                            fontSize = ui.fontSize.sp
+                            fontSize = ui.fontSize.sp,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(vertical = 8.dp)
                         )
+                        Spacer(Modifier.width(8.dp))
+                        org.breezyweather.ui.common.composables.HouseSwitch(checks[cat] ?: false)
                     }
                 }
                 PanelDivider(ui)
@@ -442,13 +442,13 @@ fun TenkiExportImportPanel(onDismiss: () -> Unit, onFinishedAndClose: () -> Unit
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                PillButton(ui, "Cancel", onClick = onDismiss)
+                PillButton(ui, stringResource(R.string.tenki_ui_cancel), onClick = onDismiss)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PillButton(ui, "Import") {
+                    PillButton(ui, stringResource(R.string.tenki_backup_import)) {
                         if (checks.none { it.value }) {
                             info = InfoState(
-                                "Import failed",
-                                "No categories selected.",
+                                context.getString(R.string.tenki_backup_import_failed),
+                                context.getString(R.string.tenki_backup_none_selected),
                                 success = false
                             )
                         } else {
@@ -457,18 +457,18 @@ fun TenkiExportImportPanel(onDismiss: () -> Unit, onFinishedAndClose: () -> Unit
                             )
                         }
                     }
-                    PillButton(ui, "Export") {
+                    PillButton(ui, stringResource(R.string.tenki_backup_export), main = true) {
                         val selected = checks.filterValues { it }.keys
                         when {
                             selected.isEmpty() -> info = InfoState(
-                                "Export failed",
-                                "No categories selected.",
+                                context.getString(R.string.tenki_backup_export_failed),
+                                context.getString(R.string.tenki_backup_none_selected),
                                 success = false
                             )
 
                             ui.exportDir.isBlank() -> info = InfoState(
-                                "Export failed",
-                                "No backup directory set.",
+                                context.getString(R.string.tenki_backup_export_failed),
+                                context.getString(R.string.tenki_ui_export_no_dir),
                                 success = false
                             )
 
@@ -485,16 +485,20 @@ fun TenkiExportImportPanel(onDismiss: () -> Unit, onFinishedAndClose: () -> Unit
                                         TenkiBackup.newestBackup(context, Uri.parse(ui.exportDir))
                                     }
                                     InfoState(
-                                        title = "Export finished",
+                                        title = context.getString(R.string.tenki_backup_export_done),
                                         message = "${written.name}\n" +
                                             "${TenkiBackup.humanSize(written.bytes)} · " +
-                                            "${written.categories.size} categories",
+                                            context.resources.getQuantityString(
+                                                R.plurals.tenki_backup_categories,
+                                                written.categories.size,
+                                                written.categories.size
+                                            ),
                                         success = true
                                     )
                                 }.getOrElse {
                                     InfoState(
-                                        "Export failed",
-                                        it.message ?: "Unknown error",
+                                        context.getString(R.string.tenki_backup_export_failed),
+                                        it.message ?: context.getString(R.string.tenki_backup_unknown_error),
                                         success = false
                                     )
                                 }
@@ -553,28 +557,37 @@ private fun TenkiInfoDialog(
         text = { Text(text = state.message, color = Color(ui.textColor)) },
         confirmButton = {
             if (state.restart) {
-                PillButton(ui, "Restart now", onClick = onRestart)
+                PillButton(ui, stringResource(R.string.tenki_backup_restart), main = true, onClick = onRestart)
             } else {
-                PillButton(ui, "OK", onClick = onAcknowledge)
+                PillButton(ui, stringResource(android.R.string.ok), main = true, onClick = onAcknowledge)
             }
         },
         dismissButton = {
-            if (state.restart) PillButton(ui, "Later", onClick = onAcknowledge)
+            if (state.restart) PillButton(ui, stringResource(R.string.tenki_backup_later), onClick = onAcknowledge)
         }
     )
 }
 
 @Composable
-internal fun PillButton(ui: TenkiUiState, label: String, onClick: () -> Unit) {
+internal fun PillButton(ui: TenkiUiState, label: String, main: Boolean = false, onClick: () -> Unit) {
+    // The house pill: never filled; the main action of the block in the thick frame and bold
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50.dp))
-            .background(Color(ui.background))
-            .border(1.5.dp, Color(ui.borderColor), RoundedCornerShape(50.dp))
+            .border(
+                if (main) 3.dp else 1.25.dp,
+                Color(ui.role(org.breezyweather.tenki.TenkiRole.PILL_FRAME)),
+                RoundedCornerShape(50.dp)
+            )
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 8.dp)
     ) {
-        Text(text = label, color = Color(ui.accentColor), fontSize = ui.fontSize.sp)
+        Text(
+            text = label,
+            color = Color(ui.role(org.breezyweather.tenki.TenkiRole.PILL_LABEL)),
+            fontSize = ui.fontSize.sp,
+            fontWeight = if (main) FontWeight.Bold else FontWeight.Normal
+        )
     }
 }
 

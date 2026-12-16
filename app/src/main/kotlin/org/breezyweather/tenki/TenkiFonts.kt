@@ -26,7 +26,7 @@ import java.io.File
 object TenkiFonts {
 
     /** @param id the value stored in [TenkiUiConfig.fontFamily]; "" = the system default. */
-    data class FontOption(val id: String, val displayName: String)
+    data class FontOption(val id: String, val displayName: String, @androidx.annotation.StringRes val nameRes: Int = 0)
 
     const val SYSTEM = ""
     const val SANS = "@sans"
@@ -35,11 +35,11 @@ object TenkiFonts {
     const val CURSIVE = "@cursive"
 
     private val BUILT_IN = listOf(
-        FontOption(SYSTEM, "System default"),
-        FontOption(SANS, "Sans serif"),
-        FontOption(SERIF, "Serif"),
-        FontOption(MONOSPACE, "Monospace"),
-        FontOption(CURSIVE, "Cursive")
+        FontOption(SYSTEM, "System default", org.breezyweather.R.string.tenki_font_system),
+        FontOption(SANS, "Sans serif", org.breezyweather.R.string.tenki_font_sans),
+        FontOption(SERIF, "Serif", org.breezyweather.R.string.tenki_font_serif),
+        FontOption(MONOSPACE, "Monospace", org.breezyweather.R.string.tenki_font_monospace),
+        FontOption(CURSIVE, "Cursive", org.breezyweather.R.string.tenki_font_cursive)
     )
 
     private val cache = mutableMapOf<String, FontFamily>()
@@ -50,7 +50,7 @@ object TenkiFonts {
 
     /** Built-in families first, then imported files sorted by name. */
     fun available(context: Context): List<FontOption> =
-        BUILT_IN + imported(context).map { FontOption(it.name, it.nameWithoutExtension) }
+        BUILT_IN.map { it.copy(displayName = context.getString(it.nameRes)) } + imported(context).map { FontOption(it.name, it.nameWithoutExtension) }
 
     fun imported(context: Context): List<File> =
         fontsDir(context).listFiles { f -> f.isFile && f.extension.lowercase() in FONT_EXTENSIONS }
@@ -59,7 +59,7 @@ object TenkiFonts {
 
     fun displayName(context: Context, id: String): String =
         available(context).firstOrNull { it.id == id }?.displayName
-            ?: BUILT_IN.first().displayName
+            ?: context.getString(BUILT_IN.first().nameRes)
 
     /**
      * Resolves a stored id to a Compose [FontFamily]. An imported file that has since been

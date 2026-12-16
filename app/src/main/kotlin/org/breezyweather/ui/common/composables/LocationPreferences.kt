@@ -364,6 +364,8 @@ fun SecondarySourcesPreference(
     onClose: ((location: Location?) -> Unit),
     modifier: Modifier = Modifier,
     locationExists: ((location: Location) -> Boolean)? = null,
+    // shiroikuma fork: "hourly" or "daily" opens that picker at once, as a card's "Add a source" does
+    openPicker: String? = null,
 ) {
     val context = LocalContext.current
 
@@ -373,6 +375,7 @@ fun SecondarySourcesPreference(
     // shiroikuma fork: forecast takes several sources, drawn stacked in this order, and the hourly
     // and daily charts choose theirs independently. The first HOURLY source is the location's
     // identity source, so that list drives the duplicate check below; the daily one is free.
+    val notes = remember(location) { sourceNotes(context, sourceManager, location) }
     val forecastSources = remember { mutableStateOf(location.orderedHourlyForecastSources) }
     val dailyForecastSources = remember { mutableStateOf(location.orderedDailyForecastSources) }
     val isLocationDuplicate = remember { mutableStateOf(false) }
@@ -453,10 +456,11 @@ fun SecondarySourcesPreference(
             onClose(null)
         },
         title = {
-            Text(
-                text = stringResource(R.string.settings_weather_sources),
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.headlineSmall
+            HouseHeading(
+                stringResource(R.string.settings_weather_sources),
+                R.drawable.tenki_ic_public,
+                HouseColors.heavyBlue,
+                size = 20
             )
         },
         text = {
@@ -531,6 +535,9 @@ fun SecondarySourcesPreference(
                 // names it "(unavailable)" in its ordered section, where it can be removed.
                 MultiSourceViewWithContinents(
                     title = stringResource(R.string.hourly_forecast),
+                    look = featureLook(SourceFeature.FORECAST),
+                    note = notes,
+                    initiallyOpen = openPicker == "hourly",
                     selectedKeys = forecastSources.value.toImmutableList(),
                     sourceList = compatibleForecastSources
                 ) { sources ->
@@ -555,6 +562,9 @@ fun SecondarySourcesPreference(
                 // no such obligation and may leave it out entirely.
                 MultiSourceViewWithContinents(
                     title = stringResource(R.string.daily_forecast),
+                    look = featureLook(SourceFeature.FORECAST, daily = true),
+                    note = notes,
+                    initiallyOpen = openPicker == "daily",
                     selectedKeys = dailyForecastSources.value.toImmutableList(),
                     sourceList = compatibleForecastSources
                 ) { sources ->
@@ -565,6 +575,8 @@ fun SecondarySourcesPreference(
                 }
                 SourceViewWithContinents(
                     title = stringResource(SourceFeature.CURRENT.resourceName),
+                    look = featureLook(SourceFeature.CURRENT),
+                    note = notes,
                     selectedKey = currentSource.value,
                     sourceList = buildMap {
                         put(
@@ -606,6 +618,8 @@ fun SecondarySourcesPreference(
                 }
                 SourceViewWithContinents(
                     title = stringResource(SourceFeature.AIR_QUALITY.resourceName),
+                    look = featureLook(SourceFeature.AIR_QUALITY),
+                    note = notes,
                     selectedKey = airQualitySource.value,
                     sourceList = buildMap {
                         put(
@@ -647,6 +661,8 @@ fun SecondarySourcesPreference(
                 }
                 SourceViewWithContinents(
                     title = stringResource(SourceFeature.POLLEN.resourceName),
+                    look = featureLook(SourceFeature.POLLEN),
+                    note = notes,
                     selectedKey = pollenSource.value,
                     sourceList = buildMap {
                         put(
@@ -688,6 +704,8 @@ fun SecondarySourcesPreference(
                 }
                 SourceViewWithContinents(
                     title = stringResource(SourceFeature.MINUTELY.resourceName),
+                    look = featureLook(SourceFeature.MINUTELY),
+                    note = notes,
                     selectedKey = minutelySource.value,
                     sourceList = buildMap {
                         put(
@@ -729,6 +747,8 @@ fun SecondarySourcesPreference(
                 }
                 SourceViewWithContinents(
                     title = stringResource(SourceFeature.ALERT.resourceName),
+                    look = featureLook(SourceFeature.ALERT),
+                    note = notes,
                     selectedKey = alertSource.value,
                     sourceList = buildMap {
                         put(
@@ -770,6 +790,8 @@ fun SecondarySourcesPreference(
                 }
                 SourceViewWithContinents(
                     title = stringResource(SourceFeature.NORMALS.resourceName),
+                    look = featureLook(SourceFeature.NORMALS),
+                    note = notes,
                     selectedKey = normalsSource.value,
                     sourceList = buildMap {
                         put(
@@ -812,6 +834,8 @@ fun SecondarySourcesPreference(
                 if (location.isCurrentPosition || location.needsGeocodeRefresh) {
                     SourceViewWithContinents(
                         title = stringResource(SourceFeature.REVERSE_GEOCODING.resourceName),
+                        look = featureLook(SourceFeature.REVERSE_GEOCODING),
+                        note = notes,
                         selectedKey = reverseGeocodingSource.value,
                         sourceList = buildMap {
                             put(
@@ -855,9 +879,16 @@ fun SecondarySourcesPreference(
             }
         },
         confirmButton = {
-            TextButton(
-                enabled = !isLocationDuplicate.value,
+            HousePill(
+                label = stringResource(R.string.action_save),
+                main = true,
+                color = if (!isLocationDuplicate.value) {
+                    androidx.compose.ui.graphics.Color(org.breezyweather.tenki.LocalTenkiUi.current.accentColor)
+                } else {
+                    HouseColors.off
+                },
                 onClick = {
+                    if (isLocationDuplicate.value) return@HousePill
                     if (hasChangedReverseGeocodingSource.value || hasChangedASource.value) {
                         val newLocation = location.copy(
                             // Reset cityId as they differ from one reverse geocoding source to another
@@ -896,30 +927,10 @@ fun SecondarySourcesPreference(
                         onClose(location)
                     }
                 }
-            ) {
-                Text(
-                    text = stringResource(R.string.action_save),
-                    color = if (!isLocationDuplicate.value) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
-                    },
-                    style = MaterialTheme.typography.labelLarge
-                )
-            }
+            )
         },
         dismissButton = {
-            TextButton(
-                onClick = {
-                    onClose(null)
-                }
-            ) {
-                Text(
-                    text = stringResource(android.R.string.cancel),
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.labelLarge
-                )
-            }
+            HousePill(label = stringResource(android.R.string.cancel), main = false, onClick = { onClose(null) })
         }
     )
 
@@ -989,6 +1000,9 @@ fun SourceView(
 
 /**
  * @param sourceList Key is a @StringRes
+ *
+ * shiroikuma fork: an explained row in the overview and the house picker (variant 2.3), in place
+ * of upstream's list preference and its radio dialog.
  */
 @Composable
 fun SourceViewWithContinents(
@@ -1002,99 +1016,71 @@ fun SourceViewWithContinents(
         containerColor = Color.Transparent
     ),
     withState: Boolean = true,
+    look: FeatureLook = featureLook(null),
+    note: (String, Boolean) -> SourceNote? = { _, _ -> null },
     onValueChanged: (String) -> Unit,
 ) {
     val context = LocalContext.current
-    val uriHandler = LocalUriHandler.current
-    val linkToOpen = rememberSaveable { mutableStateOf("") }
-    val dialogLinkOpenState = remember { mutableStateOf(false) }
-
-    ListPreferenceWithGroupsView(
-        modifier = modifier,
+    val open = remember { mutableStateOf(false) }
+    val names = sourceList.values.flatten().associate { it.id to it.displayName }
+    FeatureRow(
         title = title,
-        iconId = iconId,
-        selectedKey = selectedKey,
-        values = sourceList.mapKeys {
-            it.key?.let { k -> context.getString(k) }
-        }.toImmutableMap(),
-        summary = { _, value ->
-            sourceList.values.firstOrNull { c ->
-                c.firstOrNull { it.id == value } != null
-            }?.firstOrNull { it.id == value }?.displayName
-        },
-        // TODO UX: Some users may think the button allows to change the source
-        /*trailingContent = { value ->
-            sourceList.values.firstOrNull { c ->
-                c.firstOrNull { it.id == value } != null
-            }?.firstOrNull { it.id == value }?.privacyPolicyUrl?.let {
-                IconButton(
-                    onClick = {
-                        linkToOpen.value = it
-                        dialogLinkOpenState.value = true
-                    }
-                ) {
-                    Icon(
-                        painterResource(R.drawable.ic_shield_lock),
-                        contentDescription = stringResource(R.string.about_privacy_policy),
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-        },*/
-        onValueChanged = { sourceId ->
-            onValueChanged(sourceId)
-        },
+        look = look,
+        // An empty key is "None" (or "the forecast's own"): no source counted, its name said instead
+        sources = if (selectedKey.isEmpty()) emptyList() else listOf(names[selectedKey] ?: selectedKey),
+        emptyText = names[""] ?: "",
         enabled = enabled,
-        colors = colors,
-        withState = withState
+        onClick = { open.value = true }
     )
-
-    if (dialogLinkOpenState.value) {
-        AlertDialog(
-            title = {
-                Text(
-                    text = stringResource(R.string.about_privacy_policy),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.headlineSmall
-                )
+    if (open.value) {
+        TenkiSourcePicker(
+            title = title,
+            look = look,
+            groups = sourceList.entries.associate { (k, v) -> k?.let { context.getString(it) } to v.toList() },
+            selected = listOf(selectedKey),
+            multi = false,
+            note = note,
+            nameOf = { names[it] ?: it },
+            recommendedHeading = stringResource(R.string.weather_source_recommended),
+            onChange = { ids ->
+                ids.firstOrNull()?.let { onValueChanged(it) }
+                open.value = false
             },
-            text = {
-                Text(
-                    text = stringResource(R.string.about_open_link_message, linkToOpen.value),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            },
-            onDismissRequest = {
-                dialogLinkOpenState.value = false
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        uriHandler.openUri(linkToOpen.value)
-                        dialogLinkOpenState.value = false
-                    }
-                ) {
-                    Text(
-                        text = stringResource(R.string.action_confirm),
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        dialogLinkOpenState.value = false
-                    }
-                ) {
-                    Text(
-                        text = stringResource(android.R.string.cancel),
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
-            }
+            onClose = { open.value = false }
         )
+    }
+}
+
+/** What the picker says under each source: what it offers here, or why it cannot be chosen. */
+internal fun sourceNotes(
+    context: Context,
+    sourceManager: SourceManager,
+    location: Location,
+): (String, Boolean) -> SourceNote? = { id, usable ->
+    val source = sourceManager.getSource(id)
+    when {
+        source is org.breezyweather.common.source.ConfigurableSource && !source.isConfigured ->
+            SourceNote(context.getString(R.string.tenki_sources_note_key), SourceNote.Kind.NEEDS_KEY)
+        !usable -> SourceNote(context.getString(R.string.tenki_sources_note_not_here), SourceNote.Kind.NOT_HERE)
+        source is org.breezyweather.common.source.FeatureSource -> source.supportedFeatures.keys
+            .filter { source.isFeatureSupportedForLocation(location, it) }
+            .sortedBy { it.ordinal }
+            .joinToString(context.getString(R.string.dot_separator)) {
+                context.getString(
+                    when (it) {
+                        SourceFeature.FORECAST -> R.string.tenki_feature_short_forecast
+                        SourceFeature.CURRENT -> R.string.tenki_feature_short_current
+                        SourceFeature.AIR_QUALITY -> R.string.tenki_feature_short_air
+                        SourceFeature.POLLEN -> R.string.tenki_feature_short_pollen
+                        SourceFeature.MINUTELY -> R.string.tenki_feature_short_minutely
+                        SourceFeature.ALERT -> R.string.tenki_feature_short_alert
+                        SourceFeature.NORMALS -> R.string.tenki_feature_short_normals
+                        SourceFeature.REVERSE_GEOCODING -> R.string.tenki_feature_short_geocoding
+                    }
+                )
+            }
+            .takeIf { it.isNotEmpty() }
+            ?.let { SourceNote(it, SourceNote.Kind.USABLE) }
+        else -> null
     }
 }

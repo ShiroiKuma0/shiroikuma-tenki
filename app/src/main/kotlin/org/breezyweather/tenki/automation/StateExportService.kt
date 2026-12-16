@@ -205,7 +205,7 @@ class StateExportService : Service() {
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_sync)
             .setContentTitle(getString(R.string.brand_name))
-            .setContentText("Exporting settings…")
+            .setContentText(getString(R.string.tenki_backup_exporting))
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()

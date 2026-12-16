@@ -801,4 +801,9 @@
     <string name="settings_appearance_date_format">Formát data</string>
     <string name="settings_appearance_date_format_description">Vždy se řídí vašimi regionálními nastaveními</string>
     <string name="settings_appearance_date_format_tip">Změňte svůj jazyk, chcete-li změnit formát data</string>
+    <!-- shiroikuma fork: picking several forecast sources and stacking their charts -->
+    <string name="settings_weather_sources_selected">Zobrazeno v tomto pořadí</string>
+    <string name="settings_weather_sources_available">Přidat zdroj</string>
+    <string name="settings_weather_sources_reorder">Změnit pořadí: %s</string>
+    <string name="settings_weather_sources_primary">%s (hlavní zdroj)</string>
 </resources>

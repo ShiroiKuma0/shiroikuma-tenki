@@ -27,6 +27,56 @@ import com.google.android.material.chip.Chip
  */
 object TenkiViewTheme {
 
+    /**
+     * shiroikuma fork: a chooser's list in the house menu look — each value an outlined pill on
+     * the ground, the one in use in the thick frame and bold; the list itself framed like a menu.
+     */
+    fun pillSpinner(spinner: androidx.appcompat.widget.AppCompatSpinner, items: Array<String>) {
+        val context = spinner.context
+        val ui = TenkiUiState.getInstance(context)
+        val density = context.resources.displayMetrics.density
+        fun dp(v: Float) = (v * density).toInt()
+        spinner.setPopupBackgroundDrawable(
+            GradientDrawable().apply {
+                setColor(ui.background)
+                setStroke(dp(1.25f).coerceAtLeast(1), ui.accentColor)
+                cornerRadius = dp(14f).toFloat()
+            }
+        )
+        spinner.adapter = object : android.widget.ArrayAdapter<String>(
+            context,
+            android.R.layout.simple_spinner_item,
+            items
+        ) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
+                (super.getView(position, convertView, parent) as TextView).apply { setTextColor(ui.accentColor) }
+
+            override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val chosen = position == spinner.selectedItemPosition
+                val label = TextView(context).apply {
+                    text = items[position]
+                    setTextColor(ui.accentColor)
+                    textSize = 16f
+                    maxLines = 1
+                    if (chosen) setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    minHeight = dp(44f)
+                    setPadding(dp(16f), 0, dp(16f), 0)
+                    background = GradientDrawable().apply {
+                        setColor(ui.background)
+                        setStroke(dp(if (chosen) 3f else 1.25f).coerceAtLeast(1), ui.accentColor)
+                        cornerRadius = dp(100f).toFloat()
+                    }
+                }
+                return android.widget.FrameLayout(context).apply {
+                    setPadding(dp(8f), dp(3f), dp(8f), dp(3f))
+                    addView(label, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                }
+            }
+        }
+    }
+
+
     fun state(context: Context): TenkiUiState = TenkiUiState.getInstance(context)
 
     fun isEnabled(context: Context): Boolean = state(context).enabled
@@ -45,6 +95,7 @@ object TenkiViewTheme {
         titles: List<TextView?> = emptyList(),
         bodies: List<TextView?> = emptyList(),
         icons: List<ImageView?> = emptyList(),
+        alerted: Boolean = false,
     ) {
         val ui = state(context)
         if (!ui.enabled) return
@@ -52,7 +103,8 @@ object TenkiViewTheme {
         item?.setBackgroundColor(ui.surface)
         card?.apply {
             setCardBackgroundColor(ui.surface)
-            strokeColor = ui.borderColor
+            // A location with a weather alert keeps its mark: the frame in the warning red
+            strokeColor = if (alerted) ui.role(TenkiRole.DELETE) else ui.borderColor
             strokeWidth = dp(context, ui.borderWidth)
             radius = dp(context, ui.cornerRadius).toFloat()
         }
@@ -68,14 +120,17 @@ object TenkiViewTheme {
      * black comes out a washed grey — so the elevation goes to 0 and the ground is set outright,
      * leaving pure black with the house outline.
      */
-    fun paintMainCard(context: Context, card: MaterialCardView?) {
+    fun paintMainCard(context: Context, card: MaterialCardView?, alert: Boolean = false) {
         val ui = state(context)
         if (!ui.enabled || card == null) return
         card.apply {
             elevation = 0f
+            // The alert card's layout tints it Material pink; the tint would win over the ground
+            backgroundTintList = null
             setCardBackgroundColor(ui.surface)
-            strokeColor = ui.borderColor
-            strokeWidth = dp(context, ui.borderWidth)
+            // The alert card stays a warning: framed in red, at least 2 dp even with borders off
+            strokeColor = if (alert) ui.role(TenkiRole.DELETE) else ui.borderColor
+            strokeWidth = dp(context, if (alert) maxOf(ui.borderWidth, 2) else ui.borderWidth)
             radius = dp(context, ui.cornerRadius).toFloat()
         }
     }
@@ -170,4 +225,53 @@ object TenkiViewTheme {
         }
         return null
     }
+
+    /**
+     * The long-press label of every view under [root] that has one, in the house look. The
+     * system's own tooltip cannot be restyled by an app (its attributes are private), so the text is
+     * taken off the view and shown by [flashLabel] instead. Call it again after views are added; a
+     * view that already answers a long press of its own keeps it.
+     */
+    fun houseTooltips(root: View) {
+        if (android.os.Build.VERSION.SDK_INT < 26 || !state(root.context).enabled) return
+        fun walk(view: View) {
+            val text = view.tooltipText
+            if (!text.isNullOrEmpty()) {
+                view.tooltipText = null
+                view.setOnLongClickListener {
+                    flashLabel(it, text)
+                    true
+                }
+            }
+            if (view is android.view.ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i))
+        }
+        walk(root)
+    }
+
+    /** A short label by [anchor], black with the accent frame, gone after a moment. */
+    fun flashLabel(anchor: View, text: CharSequence) {
+        val context = anchor.context
+        val ui = state(context)
+        val label = android.widget.TextView(context).apply {
+            this.text = text
+            setTextColor(ui.role(TenkiRole.MENU_LABEL))
+            textSize = 14f
+            setPadding(dp(context, 12), dp(context, 6), dp(context, 12), dp(context, 6))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(ui.role(TenkiRole.MENU_GROUND))
+                setStroke(dp(context, 1).coerceAtLeast(1), ui.role(TenkiRole.MENU_FRAME))
+                cornerRadius = dp(context, 12).toFloat()
+            }
+        }
+        val popup = android.widget.PopupWindow(
+            label,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            false
+        )
+        anchor.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        popup.showAsDropDown(anchor, 0, dp(context, 4))
+        anchor.postDelayed({ runCatching { popup.dismiss() } }, 1500)
+    }
 }
+

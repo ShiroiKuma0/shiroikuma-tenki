@@ -114,6 +114,7 @@ import org.breezyweather.sources.nlsc.NlscService
 import org.breezyweather.sources.nominatim.NominatimService
 import org.breezyweather.sources.nws.NwsService
 import org.breezyweather.sources.openmeteo.OpenMeteoService
+import org.breezyweather.sources.kachelmann.KachelmannService
 import org.breezyweather.sources.openweather.OpenWeatherService
 import org.breezyweather.sources.pagasa.PagasaService
 import org.breezyweather.sources.pirateweather.PirateWeatherService
@@ -197,6 +198,8 @@ class SourceManager @Inject constructor(
     nominatimService: NominatimService,
     nwsService: NwsService,
     openMeteoService: OpenMeteoService,
+    // shiroikuma fork
+    kachelmannService: KachelmannService,
     openWeatherService: OpenWeatherService,
     pagasaService: PagasaService,
     pirateWeatherService: PirateWeatherService,
@@ -233,6 +236,7 @@ class SourceManager @Inject constructor(
     // with the exception of MET Norway
     private val worldwideWeatherSourceList = persistentListOf(
         openMeteoService,
+        kachelmannService,
         accuService,
         fpasService,
         infoplazaService,
@@ -551,9 +555,35 @@ class SourceManager @Inject constructor(
             location.needsGeocodeRefresh
         ) {
             getBestSourceForFeature(location, feature)
-                ?: getDefaultSourceForFeature(location, feature)
+                ?: getDefaultSourceForFeature(location, feature)?.let { default ->
+                    // shiroikuma fork: an unconfigured default (AccuWeather without a key) gives
+                    // nothing; take the best source that actually works here, if there is one.
+                    if (default is ConfigurableSource && (!default.isConfigured || default.isRestricted)) {
+                        getUsableSourcesForFeature(location, feature).firstOrNull() ?: default
+                    } else {
+                        default
+                    }
+                }
         } else {
             null
         }
+    }
+
+    /**
+     * shiroikuma fork: every source that can serve [feature] for [location] right now — supported
+     * there, configured, not restricted — the most local (highest priority) first. This is what a
+     * new location gets preselected in the categories that take several sources.
+     */
+    fun getUsableSourcesForFeature(
+        location: Location,
+        feature: SourceFeature,
+    ): List<FeatureSource> {
+        return getSupportedFeatureSources(feature, location)
+            .filter {
+                it !is RemovedSource &&
+                    (it !is ConfigurableSource || (it.isConfigured && !it.isRestricted)) &&
+                    (BuildConfig.FLAVOR != "freenet" || it !is NonFreeNetSource)
+            }
+            .sortedByDescending { it.getFeaturePriorityForLocation(location, feature) }
     }
 }

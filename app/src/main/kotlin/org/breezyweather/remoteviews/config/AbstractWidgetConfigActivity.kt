@@ -331,7 +331,7 @@ abstract class AbstractWidgetConfigActivity : BreezyActivity() {
         }
         findViewById<AppCompatSpinner>(R.id.activity_widget_config_styleSpinner).also {
             it.onItemSelectedListener = ViewTypeSpinnerSelectedListener()
-            it.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, viewTypes)
+            org.breezyweather.tenki.TenkiViewTheme.pillSpinner(it, viewTypes)
             it.setSelection(indexValue(viewTypeValues, viewTypeValueNow), true)
         }
 
@@ -340,7 +340,7 @@ abstract class AbstractWidgetConfigActivity : BreezyActivity() {
         }
         findViewById<AppCompatSpinner>(R.id.activity_widget_config_showCardSpinner).also {
             it.onItemSelectedListener = CardStyleSpinnerSelectedListener()
-            it.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, cardStyles)
+            org.breezyweather.tenki.TenkiViewTheme.pillSpinner(it, cardStyles)
             it.setSelection(indexValue(cardStyleValues, cardStyleValueNow), true)
         }
 
@@ -379,7 +379,7 @@ abstract class AbstractWidgetConfigActivity : BreezyActivity() {
         }
         findViewById<AppCompatSpinner>(R.id.activity_widget_config_subtitleDataSpinner).also {
             it.onItemSelectedListener = SubtitleDataSpinnerSelectedListener()
-            it.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, subtitleData)
+            org.breezyweather.tenki.TenkiViewTheme.pillSpinner(it, subtitleData)
             it.setSelection(
                 indexValue(subtitleDataValues, if (isCustomSubtitle) "custom" else subtitleDataValueNow),
                 true
@@ -391,7 +391,7 @@ abstract class AbstractWidgetConfigActivity : BreezyActivity() {
         }
         findViewById<AppCompatSpinner>(R.id.activity_widget_config_blackTextSpinner).also {
             it.onItemSelectedListener = TextColorSpinnerSelectedListener()
-            it.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, textColors)
+            org.breezyweather.tenki.TenkiViewTheme.pillSpinner(it, textColors)
             it.setSelection(indexValue(textColorValues, textColorValueNow), true)
         }
 
@@ -425,7 +425,7 @@ abstract class AbstractWidgetConfigActivity : BreezyActivity() {
         }
         findViewById<AppCompatSpinner>(R.id.activity_widget_config_clockFontSpinner).also {
             it.onItemSelectedListener = ClockFontSpinnerSelectedListener()
-            it.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, clockFonts)
+            org.breezyweather.tenki.TenkiViewTheme.pillSpinner(it, clockFonts)
             it.setSelection(indexValue(clockFontValues, clockFontValueNow), true)
         }
 

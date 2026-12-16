@@ -209,7 +209,7 @@ class PolylineAndHistogramView @JvmOverloads constructor(
         if (mDualValues != null) {
             drawDualPolyline(canvas)
         } else if (mSolidFill) {
-            drawSolidFill(canvas)
+            fadedFill(canvas) { drawSolidFill(canvas) }
         }
         if (mSecondaryHistogramValue != null &&
             mHistogramValue != null &&
@@ -440,6 +440,7 @@ class PolylineAndHistogramView @JvmOverloads constructor(
             textAlign = Paint.Align.CENTER
             textSize = mHistogramTextSize.toFloat()
         }
+        fitTextToWidth(mHistogramValueStr ?: "")
         canvas.drawText(
             mHistogramValueStr ?: "",
             (measuredWidth / 2.0).toFloat(),
@@ -730,7 +731,10 @@ class PolylineAndHistogramView @JvmOverloads constructor(
             textAlign = Paint.Align.CENTER
             textSize = mPolylineTextSize.toFloat()
         }
+        fitTextToWidth(text)
         val half = mPaint.measureText(text) / 2f + mTextMargin * 2f
+        // shiroikuma fork: never across the column's edge, where the next column would cut it off
+        val x = if (measuredWidth > 2 * half) centreX.coerceIn(half, measuredWidth - half) else measuredWidth / 2f
         val metrics = mPaint.fontMetrics
         var baseline = if (above) {
             anchorY - metrics.bottom - mTextMargin * READING_CLEARANCE
@@ -747,12 +751,18 @@ class PolylineAndHistogramView @JvmOverloads constructor(
         if (baseline - rise - mTextMargin < 0f) {
             baseline = rise + mTextMargin * 2f
         }
+        // shiroikuma fork: nor down into the foot of the chart — that line belongs to the rain
+        // figure, which used to print straight over a low reading
+        val floorY = (measuredHeight - marginBottom).toFloat()
+        if (baseline + metrics.bottom + mTextMargin > floorY) {
+            baseline = floorY - metrics.bottom - mTextMargin
+        }
         mPaint.color = ColorUtils.setAlphaComponent(Color.BLACK, READING_PLATE_ALPHA)
         canvas.drawRoundRect(
             RectF(
-                centreX - half,
+                x - half,
                 baseline + metrics.top - mTextMargin,
-                centreX + half,
+                x + half,
                 baseline + metrics.bottom + mTextMargin
             ),
             mTextMargin * 2f,
@@ -760,7 +770,19 @@ class PolylineAndHistogramView @JvmOverloads constructor(
             mPaint
         )
         mPaint.color = color
-        canvas.drawText(text, centreX, baseline, mPaint)
+        canvas.drawText(text, x, baseline, mPaint)
+    }
+
+    /**
+     * shiroikuma fork: a figure wider than its column is set smaller rather than cut off — a
+     * zoomed-out chart still says “19°”, not “9°”.
+     */
+    private fun fitTextToWidth(text: String) {
+        val available = measuredWidth - mTextMargin * 4f
+        val wide = mPaint.measureText(text)
+        if (available > 0f && wide > available) {
+            mPaint.textSize = mPaint.textSize * available / wide
+        }
     }
 
     /**
@@ -884,8 +906,8 @@ class PolylineAndHistogramView @JvmOverloads constructor(
         // Everything past this point of the column is our own extrapolation, and is drawn faded
         val estimatedFrom = mDualEstimatedFrom ?: Float.MAX_VALUE
 
-        // the fill, one flat colour per strip
-        if (mSolidFill && stops != null) {
+        // the fill, one flat colour per strip, faded towards the floor
+        if (mSolidFill && stops != null) fadedFill(canvas) {
             mPaint.apply {
                 shader = null
                 style = Paint.Style.FILL
@@ -1013,6 +1035,36 @@ class PolylineAndHistogramView @JvmOverloads constructor(
         )
     }
 
+    private val mFadePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN)
+    }
+    private var mFadeKey = -1
+
+    /**
+     * shiroikuma fork: draws [block] into a layer and fades it from [FILL_ALPHA_TOP] at the top of
+     * the chart to [FILL_ALPHA_FLOOR] at the floor — the colour still says how warm, while what lies
+     * underneath (the column banding, the week and month lines) stays readable.
+     */
+    private inline fun fadedFill(canvas: Canvas, block: () -> Unit) {
+        val floor = (measuredHeight - marginBottom).toFloat()
+        val layer = canvas.saveLayer(0f, 0f, measuredWidth.toFloat(), floor, null)
+        block()
+        if (mFadeKey != measuredHeight) {
+            mFadePaint.shader = LinearGradient(
+                0f,
+                marginTop.toFloat(),
+                0f,
+                floor,
+                ColorUtils.setAlphaComponent(Color.BLACK, FILL_ALPHA_TOP),
+                ColorUtils.setAlphaComponent(Color.BLACK, FILL_ALPHA_FLOOR),
+                Shader.TileMode.CLAMP
+            )
+            mFadeKey = measuredHeight
+        }
+        canvas.drawRect(0f, 0f, measuredWidth.toFloat(), floor, mFadePaint)
+        canvas.restoreToCount(layer)
+    }
+
     private fun drawSolidFill(canvas: Canvas) {
         val values = mHighPolylineValues ?: return
         val stops = mPolylineGradientStops ?: return
@@ -1074,6 +1126,19 @@ class PolylineAndHistogramView @JvmOverloads constructor(
                 canvas.drawLine(x, y, x, (y + mDashLength).coerceAtMost(floor), mPaint)
                 y += mDashLength * 2f
             }
+            // shiroikuma fork: and a small accent triangle at the top, pointing down at it, which
+            // is found at a glance where the thin dashes are not
+            val half = context.dpToPx(NOW_TRIANGLE_HALF_DIP)
+            mPaint.apply {
+                style = Paint.Style.FILL
+                color = org.breezyweather.tenki.TenkiUiState.getInstance(context).accentColor
+            }
+            mPath.reset()
+            mPath.moveTo(x - half, 0f)
+            mPath.lineTo(x + half, 0f)
+            mPath.lineTo(x, half * 1.4f)
+            mPath.close()
+            canvas.drawPath(mPath, mPaint)
         }
     }
 
@@ -1108,6 +1173,7 @@ class PolylineAndHistogramView @JvmOverloads constructor(
                 textAlign = Paint.Align.CENTER
                 textSize = mHistogramTextSize.toFloat()
             }
+            fitTextToWidth(label)
             canvas.drawText(
                 label,
                 (measuredWidth / 2.0).toFloat(),
@@ -1256,7 +1322,7 @@ class PolylineAndHistogramView @JvmOverloads constructor(
         // above their curves. The bottom therefore only has to hold the histogram percentage, so it
         // is far smaller than the top — anything more is dead space at the foot of every card.
         private const val MARGIN_TOP_DIP = 40f
-        private const val MARGIN_BOTTOM_DIP = 24f
+        private const val MARGIN_BOTTOM_DIP = 18f
         private const val POLYLINE_SIZE_DIP = 5f
 
         // shiroikuma fork: the readings are the headline figure on the card, so they are set large
@@ -1293,6 +1359,12 @@ class PolylineAndHistogramView @JvmOverloads constructor(
         private const val HOUR_BAND_ALPHA = 42
         private const val DAY_DIVIDER_ALPHA = 130
         private const val NOW_MARKER_ALPHA = 220
+        private const val NOW_TRIANGLE_HALF_DIP = 6f
+
+        // shiroikuma fork: the temperature fill fades from this at its top edge to the next at
+        // the floor, so the column banding and the week lines still show through it
+        private const val FILL_ALPHA_TOP = 0xD8
+        private const val FILL_ALPHA_FLOOR = 0x38
         private const val HISTORY_DIM_ALPHA = 140
 
         // Where the day's high and the night's low sit across a day's column. Public because the

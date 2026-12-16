@@ -64,6 +64,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.ViewModelProvider
@@ -199,7 +202,27 @@ class SearchActivity : BreezyActivity() {
                             if (!it) finishSelf(null)
                         },
                         placeholder = { Text(stringResource(R.string.location_search_placeholder)) },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        // shiroikuma fork: the count of places found, and ✕ to clear the field
+                        trailingIcon = if (text.isEmpty()) {
+                            null
+                        } else {
+                            {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    val found = viewModel.listResource.collectAsState().value.first.size
+                                    if (found > 0) {
+                                        Text(
+                                            pluralStringResource(R.plurals.tenki_search_found, found, found),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    }
+                                    androidx.compose.material3.IconButton(onClick = { text = "" }) {
+                                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.tenki_search_clear))
+                                    }
+                                }
+                            }
+                        }
                     )
                     HorizontalDivider(color = SearchBarDefaults.colors().dividerColor)
                     val listResourceState = viewModel.listResource.collectAsState()

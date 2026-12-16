@@ -15,4 +15,11 @@
         android:icon="@drawable/ic_open_in_new"
         app:showAsAction="never" />
 
+    <!-- shiroikuma fork: our own ⋮, opening the house pill menu instead of Material's overflow -->
+    <item android:id="@+id/action_tenki_more"
+        android:title="@string/action_more"
+        android:orderInCategory="400"
+        android:icon="@drawable/ic_more_vert"
+        app:showAsAction="always" />
+
 </menu>

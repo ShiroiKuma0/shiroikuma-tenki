@@ -47,12 +47,19 @@ object TenkiBackup {
     const val MIME_ZIP = "application/zip"
 
     /** A tickable unit of the backup. [id] is both the zip entry base and the automation id. */
-    enum class Cat(val id: String, val label: String, val onByDefault: Boolean = true) {
-        UI("ui", "白い熊 天気 UI (colours, fonts, sizes)"),
-        SETTINGS("settings", "App settings (appearance, units, notifications, widgets)"),
-        SOURCES("sources", "Weather source configuration (including API keys)"),
-        LOCATIONS("locations", "Locations"),
-        FONTS("fonts", "Imported fonts", onByDefault = false),
+    // [label] is the automation contract's own name for a category and stays English;
+    // [title] is what the panel shows, in the app's language
+    enum class Cat(
+        val id: String,
+        val label: String,
+        @androidx.annotation.StringRes val title: Int,
+        val onByDefault: Boolean = true,
+    ) {
+        UI("ui", "白い熊 天気 UI (colours, fonts, sizes)", org.breezyweather.R.string.tenki_backup_cat_ui),
+        SETTINGS("settings", "App settings (appearance, units, notifications, widgets)", org.breezyweather.R.string.tenki_backup_cat_settings),
+        SOURCES("sources", "Weather source configuration (including API keys)", org.breezyweather.R.string.tenki_backup_cat_sources),
+        LOCATIONS("locations", "Locations", org.breezyweather.R.string.tenki_backup_cat_locations),
+        FONTS("fonts", "Imported fonts", org.breezyweather.R.string.tenki_backup_cat_fonts, onByDefault = false),
         ;
 
         /** Entry name inside the zip. Fonts are a directory of the original files. */
@@ -180,12 +187,12 @@ object TenkiBackup {
             parent,
             MIME_ZIP,
             "$finalName.part"
-        ) ?: error("The backup folder could not be written to.")
+        ) ?: error(context.getString(org.breezyweather.R.string.tenki_backup_unwritable))
 
         return try {
             val written = context.contentResolver.openOutputStream(part)?.use { out ->
                 writeZip(context, categories, out, onProgress, isCancelled)
-            } ?: error("The backup folder could not be written to.")
+            } ?: error(context.getString(org.breezyweather.R.string.tenki_backup_unwritable))
 
             if (isCancelled()) error("cancelled")
 
@@ -543,7 +550,7 @@ object TenkiBackup {
         best
     }.getOrNull()
 
-    /** The chosen folder's own display name, for the "Backup folder" box. */
+    /** The chosen directory's own display name, for the backup-directory box. */
     fun treeDisplayName(context: Context, treeUri: Uri): String? = runCatching {
         val document = DocumentsContract.buildDocumentUriUsingTree(
             treeUri,

@@ -43,6 +43,9 @@ import com.google.maps.android.model.LatLng
 import io.reactivex.rxjava3.core.Observable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import org.breezyweather.tenki.TenkiRefreshProgress
+import org.breezyweather.domain.source.resourceName
+import org.breezyweather.common.source.getName
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.rx3.awaitFirstOrElse
 import kotlinx.coroutines.sync.Semaphore
@@ -599,6 +602,27 @@ class RefreshHelper @Inject constructor(
                 }
             }
 
+            // shiroikuma fork: a refresh asked for by hand lists its sources in the progress dialog
+            val tracked = TenkiRefreshProgress.isTracked()
+            if (tracked) {
+                featuresBySources.forEach { (sourceId, features) ->
+                    TenkiRefreshProgress.add(
+                        sourceId,
+                        sourceManager.getWeatherSource(sourceId)?.getName(context) ?: sourceId,
+                        features.joinToString(context.getString(org.breezyweather.unit.R.string.locale_separator)) {
+                            context.getString(it.resourceName)
+                        }
+                    )
+                    // Kachelmannwetter's page by hand: past its browser check, or to choose the page
+                    if (sourceId == org.breezyweather.sources.kachelmann.KachelmannService.ID) {
+                        TenkiRefreshProgress.action(
+                            sourceId,
+                            context.getString(org.breezyweather.R.string.tenki_kachelmann_open)
+                        )
+                    }
+                }
+            }
+
             // Always update refresh time displayed to the user, even if just re-using cached data
             val base = location.weather?.base?.copy(
                 refreshTime = Date()
@@ -653,9 +677,11 @@ class RefreshHelper @Inject constructor(
                         .map { entry ->
                             async {
                                 semaphore.withPermit {
+                                    if (tracked) TenkiRefreshProgress.set(entry.key, TenkiRefreshProgress.Status.RUNNING)
                                     val service = sourceManager.getWeatherSource(entry.key)
                                     if (service == null) {
                                         errors.add(RefreshError(RefreshErrorType.SOURCE_NOT_INSTALLED, entry.key))
+                                        if (tracked) TenkiRefreshProgress.set(entry.key, TenkiRefreshProgress.Status.FAILED)
                                     } else {
                                         val featuresToUpdate = entry.value
                                             .filter {
@@ -746,6 +772,16 @@ class RefreshHelper @Inject constructor(
                                         if (featuresToUpdate.isEmpty()) {
                                             // Setting to null will make it use previous data
                                             sourceCalls[entry.key] = null
+                                            if (tracked) {
+                                                TenkiRefreshProgress.set(
+                                                    entry.key,
+                                                    if (errors.any { it.source == entry.key }) {
+                                                        TenkiRefreshProgress.Status.FAILED
+                                                    } else {
+                                                        TenkiRefreshProgress.Status.FRESH
+                                                    }
+                                                )
+                                            }
                                         } else {
                                             sourceCalls[entry.key] = try {
                                                 if (service is LocationParametersSource &&
@@ -787,6 +823,10 @@ class RefreshHelper @Inject constructor(
                                                     }
                                             } catch (e: Throwable) {
                                                 e.printStackTrace()
+                                                // shiroikuma fork: say why under the source's row
+                                                if (tracked && e is org.breezyweather.tenki.kachelmann.TenkiKachelmann.Failure) {
+                                                    TenkiRefreshProgress.detail(entry.key, e.message)
+                                                }
                                                 featuresToUpdate.forEach {
                                                     errors.add(
                                                         RefreshError(
@@ -801,6 +841,16 @@ class RefreshHelper @Inject constructor(
                                                     )
                                                 }
                                                 null
+                                            }
+                                            if (tracked) {
+                                                TenkiRefreshProgress.set(
+                                                    entry.key,
+                                                    if (sourceCalls[entry.key] != null) {
+                                                        TenkiRefreshProgress.Status.DONE
+                                                    } else {
+                                                        TenkiRefreshProgress.Status.FAILED
+                                                    }
+                                                )
                                             }
                                         }
                                     }

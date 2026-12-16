@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- shiroikuma fork: the two upstream lists that carry English words, translated. -->
+<resources>
+    <string-array name="automatic_refresh_rates">
+        <item>@string/settings_background_updates_refresh_never</item>
+        <item>30分</item>
+        <item>1時間</item>
+        <item>1時間30分</item>
+        <item>2時間</item>
+        <item>3時間</item>
+        <item>6時間</item>
+        <item>12時間</item>
+        <item>24時間</item>
+    </string-array>
+    <string-array name="open_meteo_weather_models">
+        <item>最適な組み合わせ</item>
+        <item>ECMWF IFS HRES 9 km</item>
+        <item>ECMWF IFS 0.25°</item>
+        <item>ECMWF AIFS 0.25° Single</item>
+        <item>CMA GRAPES Global</item>
+        <item>BOM ACCESS Global</item>
+        <item>NCEP GFS Seamless</item>
+        <item>NCEP GFS Global 0.11° / 0.25°</item>
+        <item>NCEP HRRR U.S. Conus</item>
+        <item>NCEP NBM U.S. Conus</item>
+        <item>NCEP NAM U.S. Conus</item>
+        <item>GFS GraphCast</item>
+        <item>JMA Seamless</item>
+        <item>JMA MSM</item>
+        <item>JMA GSM</item>
+        <item>KMA Seamless</item>
+        <item>KMA LDPS</item>
+        <item>KMA GDPS</item>
+        <item>DWD ICON Seamless</item>
+        <item>DWD ICON Global</item>
+        <item>DWD ICON EU</item>
+        <item>DWD ICON D2</item>
+        <item>GEM Seamless</item>
+        <item>GEM Global</item>
+        <item>GEM Regional</item>
+        <item>GEM HRDPS Continental</item>
+        <item>Météo-France Seamless</item>
+        <item>Météo-France ARPEGE World</item>
+        <item>Météo-France ARPEGE Europe</item>
+        <item>Météo-France AROME France</item>
+        <item>Météo-France AROME France HD</item>
+        <item>ItaliaMeteo ARPAE ICON 2I</item>
+        <item>MET Norway Nordic (with ECMWF) Seamless</item>
+        <item>MET Norway Nordic</item>
+        <item>KNMI (with ECMWF) Seamless</item>
+        <item>KNMI HARMONIE-AROME Europe</item>
+        <item>KNMI HARMONIE-AROME Netherlands</item>
+        <item>DMI (with ECMWF) Seamless</item>
+        <item>DMI HARMONIE-AROME Europe</item>
+        <item>UK Met Office Seamless</item>
+        <item>UK Met Office Global 10 km</item>
+        <item>UK Met Office UK 2 km</item>
+        <item>MeteoSwiss ICON Seamless</item>
+        <item>MeteoSwiss ICON CH1</item>
+        <item>MeteoSwiss ICON CH2</item>
+        <item>ČHMÚ ALADIN Seamless</item>
+        <item>ČHMÚ ALADIN Central Europe 2 km</item>
+        <item>ČHMÚ ALADIN Czechia 1 km</item>
+    </string-array>
+</resources>

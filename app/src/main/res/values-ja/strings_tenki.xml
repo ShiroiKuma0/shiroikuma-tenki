@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  shiroikuma fork: the Japanese of values/strings_tenki.xml, kept in its own file for the same
+  reason — a rebase onto a new upstream release never has to merge it into upstream's strings.xml.
+-->
+<resources>
+    <!-- Trend cards -->
+    <string name="tenki_restore_default_view">初期表示に戻す</string>
+
+    <!-- Long-term averages -->
+    <string name="tenki_climate_averages">長期平均</string>
+    <string name="tenki_climate_period_normal">平年値 %1$d〜%2$d年・Open-Meteo ERA5</string>
+    <string name="tenki_climate_tab_years">%1$d〜%2$d年</string>
+    <string name="tenki_climate_tab_recent">直近%1$d年</string>
+    <string name="tenki_climate_source_note">Open-Meteo ERA5再解析の日別平均（前後7日で平滑化）</string>
+    <string name="tenki_climate_tab_lines">折れ線</string>
+    <string name="tenki_climate_tab_band">幅と降水</string>
+    <string name="tenki_climate_tab_table">月別</string>
+    <string name="tenki_climate_tab_ring">年の輪</string>
+    <string name="tenki_climate_tab_calendar">暦</string>
+    <string name="tenki_climate_ring_fullscreen">年の輪を全画面で表示</string>
+    <string name="tenki_climate_period_recent">直近%3$d年 %1$d〜%2$d年・Open-Meteo ERA5</string>
+    <string name="tenki_climate_monthly_normals">月別平年値・%s</string>
+    <string name="tenki_climate_loading">長期平均を読み込み中…</string>
+    <string name="tenki_climate_loading_progress">長期平均を読み込み中… %2$d件中%1$d件（%3$s年）</string>
+    <string name="tenki_climate_loading_paused">長期平均を読み込み中… %2$d件中%1$d件（%3$s年）・サーバーの制限のため1分ほど待機中</string>
+    <string name="tenki_climate_failed">長期平均を読み込めませんでした。タップすると再試行します。</string>
+
+    <!-- Year at a glance -->
+    <string name="tenki_climate_year">一年の概観</string>
+    <string name="tenki_climate_year_lines">最高・最低気温</string>
+    <string name="tenki_climate_year_band">気温の幅と降水</string>
+    <string name="tenki_climate_year_table">月別</string>
+    <string name="tenki_climate_year_ring">年の輪 — 黄色の針を回すと、その日の値を表示します</string>
+    <string name="tenki_climate_year_calendar">暦</string>
+    <string name="tenki_climate_high">最高</string>
+    <string name="tenki_climate_low">最低</string>
+    <string name="tenki_climate_last_years">点線: 直近%d年</string>
+    <string name="tenki_climate_rain_per_day">1日の降水量</string>
+    <string name="tenki_climate_rain_scale">%1$s・最大 %2$s</string>
+    <string name="tenki_climate_rainy_chance">雨の日の確率</string>
+    <string name="tenki_climate_sunshine">1日の日照時間</string>
+    <string name="tenki_climate_mean_temperature">平均気温</string>
+    <string name="tenki_climate_table_rows">上から: 最高、最低、月の降水量、雨の日数、1日の日照時間</string>
+
+    <!-- Refresh progress -->
+    <string name="tenki_refresh_climate_saved">%1$sに保存済み・1年後に再取得します</string>
+    <string name="tenki_refresh_climate_piece">%2$d件中%1$d件目（%3$s年）</string>
+    <string name="tenki_refresh_climate_paused">%2$d件中%1$d件目（%3$s年）・サーバーの制限のため1分ほど待機中</string>
+    <string name="tenki_refresh_title">%sを更新中</string>
+    <string name="tenki_refresh_title_done">%sを更新しました</string>
+    <string name="tenki_refresh_title_cancelled">%sの更新を中止しました</string>
+    <string name="tenki_refresh_steps">%2$d件中%1$d件完了</string>
+    <string name="tenki_refresh_running">%d件実行中</string>
+    <string name="tenki_refresh_failed_count">%d件失敗</string>
+    <string name="tenki_refresh_seconds">%d秒</string>
+    <string name="tenki_refresh_location">現在地と地名</string>
+    <string name="tenki_refresh_assemble">予報をまとめています</string>
+    <string name="tenki_refresh_waiting">待機中</string>
+    <string name="tenki_refresh_downloading">ダウンロード中…</string>
+    <string name="tenki_refresh_item_done">完了</string>
+    <string name="tenki_refresh_fresh">最新のため再取得なし</string>
+    <string name="tenki_refresh_item_failed">失敗</string>
+    <string name="tenki_refresh_item_cancelled">中止</string>
+    <string name="tenki_refresh_hide">隠す</string>
+    <string name="tenki_refresh_cancel">中止</string>
+    <string name="tenki_refresh_close">閉じる</string>
+
+    <!-- Stacked or tabbed sources -->
+    <string name="tenki_sources_tabs">タブ</string>
+    <string name="tenki_sources_tabs_default">複数の情報源をタブで表示（各カード右上のスイッチで個別に切り替え可能）</string>
+
+    <!-- Meteomap -->
+    <string name="meteomap">気象マップ</string>
+    <string name="meteomap_radar">1時間レーダー</string>
+    <string name="meteomap_nowcast">ナウキャスト</string>
+    <string name="meteomap_observed">観測</string>
+    <string name="meteomap_play">再生</string>
+    <string name="meteomap_pause">一時停止</string>
+    <string name="meteomap_loop">繰り返し</string>
+    <string name="meteomap_speed">速度</string>
+    <string name="meteomap_loading">フレームを読み込み中…</string>
+    <string name="meteomap_unavailable">地図を読み込めませんでした</string>
+    <string name="tenki_sources_main_stays_first">メインの情報源は先頭のままです。変更は地点の情報源設定で行います。</string>
+    <string name="tenki_sources_remove">この情報源を外す</string>
+    <string name="tenki_sources_add">情報源を追加</string>
+    <string name="tenki_climate_period_years">%1$d〜%2$d年・Open-Meteo ERA5</string>
+    <string name="tenki_climate_period_remove">この期間を外す</string>
+    <string name="tenki_climate_period_add">期間を追加</string>
+    <string name="tenki_climate_normals_hide">月別平年値を隠す</string>
+    <string name="tenki_climate_normals_show">月別平年値を表示</string>
+    <string name="tenki_climate_period_dialog_title">平均する期間を追加</string>
+    <string name="tenki_climate_period_fixed">年を指定</string>
+    <string name="tenki_climate_period_latest_n">直近の年数</string>
+    <string name="tenki_climate_period_from">開始</string>
+    <string name="tenki_climate_period_to">終了</string>
+    <string name="tenki_climate_period_count">年数</string>
+    <string name="tenki_climate_period_note">まだ取得していない年は、アーカイブから5年ずつ一度だけ取得します。「直近の年数」は毎年1月に自動で1年進みます。</string>
+    <string name="tenki_climate_period_exists">この期間はすでに表示されています。</string>
+    <string name="tenki_climate_period_add_button">追加</string>
+    <string name="tenki_sources_chosen_in_order">選択中（順番）</string>
+    <string name="tenki_sources_search">情報源を検索</string>
+    <string name="tenki_sources_search_clear">検索をクリア</string>
+    <string name="tenki_sources_state_chosen">選択中 %d</string>
+    <string name="tenki_sources_state_usable">使用可 %d</string>
+    <string name="tenki_sources_state_key">キー未設定 %d</string>
+    <string name="tenki_sources_state_other">対象外 %d</string>
+    <string name="tenki_sources_note_key">APIキーが必要</string>
+    <string name="tenki_sources_note_not_here">この地点では使えません</string>
+    <string name="tenki_feature_short_forecast">予報</string>
+    <string name="tenki_feature_short_current">現在</string>
+    <string name="tenki_feature_short_air">大気</string>
+    <string name="tenki_feature_short_pollen">花粉</string>
+    <string name="tenki_feature_short_minutely">直近の降水</string>
+    <string name="tenki_feature_short_alert">警報</string>
+    <string name="tenki_feature_short_normals">平年値</string>
+    <string name="tenki_feature_short_geocoding">地名</string>
+    <string name="tenki_kachelmann_open">Kachelmannwetterを開く</string>
+    <string name="tenki_kachelmann_use_page">このページを使う</string>
+    <string name="tenki_kachelmann_page_ready">このページを%sに使います。「このページを使う」をタップしてください。</string>
+    <string name="tenki_kachelmann_pick_page">%sのページを探してから、「このページを使う」をタップしてください。</string>
+    <string name="tenki_kachelmann_not_a_place">まだ地点の予報ページではありません。</string>
+    <string name="tenki_kachelmann_saved">この地点のページを保存しました。</string>
+    <string name="tenki_kachelmann_err_check">サイトのブラウザ確認でページを取得できませんでした。一度、手動で開いてください。</string>
+    <string name="tenki_kachelmann_err_edge">サイトがエラーページを返しました。おそらくページが存在しません。手動でページを選んでください。</string>
+    <string name="tenki_kachelmann_err_404">このアドレスにはページがありません。手動でページを選んでください。</string>
+    <string name="tenki_kachelmann_err_nothing">ページに予報がありませんでした。</string>
+    <string name="tenki_kachelmann_no_page">25 km以内にKachelmannwetterのページが見つかりません。サイトを開いて選んでください。</string>
+    <string name="tenki_climate_view_all">全部</string>
+</resources>

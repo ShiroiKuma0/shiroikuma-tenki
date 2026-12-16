@@ -52,6 +52,9 @@ class HourlyViewHolder(parent: ViewGroup) : AbstractMainCardViewHolder(
 
     // shiroikuma fork: one chart per selected forecast source, rebuilt on every bind
     private val sourceContainer: LinearLayout = itemView.findViewById(R.id.hourly_block_source_container)
+
+    // shiroikuma fork: the stacked / tabbed switch at the card's top right
+    private val modeHost: android.widget.FrameLayout = itemView.findViewById(R.id.hourly_block_sources_mode)
     private val charts = mutableListOf<SourceChart>()
 
     private class SourceChart(
@@ -91,6 +94,7 @@ class HourlyViewHolder(parent: ViewGroup) : AbstractMainCardViewHolder(
         )
         sourceContainer.removeAllViews()
         charts.clear()
+        val modeSources = mutableListOf<SourceViewMode.Source>()
 
         blocks.forEach { block ->
             val sourceView = LayoutInflater.from(context)
@@ -121,6 +125,7 @@ class HourlyViewHolder(parent: ViewGroup) : AbstractMainCardViewHolder(
                 )
             )
             sourceContainer.addView(sourceView)
+            modeSources.add(SourceViewMode.Source(block.sourceId, block.name, sourceView, nameView))
         }
 
         val trendAdapter = charts.firstOrNull()?.adapter ?: return
@@ -226,6 +231,25 @@ class HourlyViewHolder(parent: ViewGroup) : AbstractMainCardViewHolder(
             }
             chart.scrollBar.resetColor(activity)
         }
+
+        // shiroikuma fork: a vertical pinch on any chart sets the height of all of them
+        TrendRecyclerView.linkHeights(
+            charts.map { it.recyclerView },
+            get = { TenkiViewTheme.state(context).hourlyChartHeight },
+            set = { TenkiViewTheme.state(context).updateHourlyChartHeight(it) }
+        )
+
+        // shiroikuma fork: stacked, or one source at a time under tabs
+        val actions = SourceTabActions.forecast(activity, location, daily = false)
+        SourceViewMode.apply(
+            "hourly",
+            modeHost,
+            sourceContainer,
+            modeSources,
+            onReorder = actions?.onReorder,
+            menu = actions?.menu,
+            onNew = actions?.onNew
+        )
 
         // shiroikuma fork: one axis only holds while nobody swipes a chart on its own
         if (TenkiViewTheme.state(context).chartScrollSync) {

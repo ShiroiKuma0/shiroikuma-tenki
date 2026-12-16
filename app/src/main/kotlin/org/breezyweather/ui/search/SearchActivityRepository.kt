@@ -29,6 +29,7 @@ import org.breezyweather.common.rxjava.ObserverContainer
 import org.breezyweather.common.rxjava.SchedulerTransformer
 import org.breezyweather.common.source.LocationSearchSource
 import org.breezyweather.domain.location.model.applyDefaultPreset
+import org.breezyweather.domain.location.model.withAllForecastSources
 import org.breezyweather.domain.settings.ConfigStore
 import org.breezyweather.domain.settings.SettingsManager
 import org.breezyweather.sources.RefreshHelper
@@ -183,7 +184,7 @@ class SearchActivityRepository @Inject internal constructor(
                         } else {
                             null
                         }
-                    )
+                    ).withAllForecastSources(mSourceManager)
                 }
             }
         }

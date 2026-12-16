@@ -37,6 +37,50 @@ import androidx.compose.ui.unit.sp
 class TenkiUiState(context: Context) {
 
     private val config = TenkiUiConfig(context)
+
+    /** shiroikuma fork: the per-item colour roles, see [TenkiRole]. */
+    val roles = TenkiRoleStore(context)
+
+    fun role(role: TenkiRole): Int = roles.overrides[role.key] ?: role.default(this)
+
+    fun isRoleSet(role: TenkiRole) = role.key in roles.overrides
+
+    fun setRole(role: TenkiRole, value: Int) {
+        roles.set(role, value)
+        config.rememberColor(value)
+        recentColors = config.recentColors()
+    }
+
+    fun resetRole(role: TenkiRole) = roles.reset(role)
+
+    fun isColorSet(slot: ColorSlot) = config.isColorSet(slot)
+
+    fun resetColor(slot: ColorSlot) {
+        config.resetColor(slot)
+        reload()
+    }
+
+    /** Every colour back to the house defaults — the nine foundation colours and every role. */
+    fun resetAllColors() {
+        ColorSlot.entries.forEach { config.resetColor(it) }
+        roles.resetAll()
+        reload()
+    }
+
+    var pageOrder by mutableStateOf(config.pageOrder)
+        private set
+    var pageOpen by mutableStateOf(config.pageOpen)
+        private set
+
+    fun updatePageOrder(v: String) {
+        config.pageOrder = v
+        pageOrder = v
+    }
+
+    fun updatePageOpen(v: String) {
+        config.pageOpen = v
+        pageOpen = v
+    }
     private val appContext = context.applicationContext
 
     var enabled by mutableStateOf(config.enabled)
@@ -110,6 +154,7 @@ class TenkiUiState(context: Context) {
     var dailyDaysVisible by mutableIntStateOf(config.dailyDaysVisible)
         private set
     var chartScrollSync by mutableStateOf(config.chartScrollSync)
+    var sourcesAsTabs by mutableStateOf(config.sourcesAsTabs)
         private set
     var meteomapClock24h by mutableStateOf(config.meteomapClock24h)
     var meteomapHiddenCities by mutableStateOf(config.meteomapHiddenCities.toIdSet())
@@ -292,6 +337,17 @@ class TenkiUiState(context: Context) {
         chartScrollSync = v
     }
 
+    /** The default for every card; setting it forgets what each card chose for itself. */
+    fun updateSourcesAsTabs(v: Boolean) {
+        config.sourcesAsTabs = v
+        config.clearSourcesAsTabsPerCard()
+        sourcesAsTabs = v
+    }
+
+    fun sourcesAsTabsFor(card: String) = config.sourcesAsTabsFor(card)
+
+    fun setSourcesAsTabsFor(card: String, v: Boolean) = config.setSourcesAsTabsFor(card, v)
+
     fun updateMeteomapClock24h(v: Boolean) {
         config.meteomapClock24h = v
         meteomapClock24h = v
@@ -345,6 +401,9 @@ class TenkiUiState(context: Context) {
 
     /** Re-reads everything from storage — used after an import. */
     fun reload() {
+        roles.reload()
+        pageOrder = config.pageOrder
+        pageOpen = config.pageOpen
         enabled = config.enabled
         background = config.background
         surface = config.surface
@@ -378,6 +437,7 @@ class TenkiUiState(context: Context) {
         dailyColumnZoom = config.dailyColumnZoom
         dailyDaysVisible = config.dailyDaysVisible
         chartScrollSync = config.chartScrollSync
+        sourcesAsTabs = config.sourcesAsTabs
         meteomapClock24h = config.meteomapClock24h
         meteomapHiddenCities = config.meteomapHiddenCities.toIdSet()
         meteomapValueSize = config.meteomapValueSize
@@ -497,6 +557,9 @@ class TenkiUiState(context: Context) {
     companion object {
         @Volatile
         private var instance: TenkiUiState? = null
+
+        /** The state if it exists — for code with no context at hand; null before the first use. */
+        fun peek(): TenkiUiState? = instance
 
         /** The one state for the whole process — Activities come and go, the knobs do not. */
         fun getInstance(context: Context): TenkiUiState {

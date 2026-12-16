@@ -283,7 +283,8 @@ class DailyTemperatureAdapter(
                 solidFill = true,
                 banded = false,
                 dayDivider = false,
-                isNow = false
+                // shiroikuma fork: today gets the now marker too, so it is found at a glance
+                isNow = position == mOpeningIndex && location.weather?.todayIndex != null
             )
             // shiroikuma fork: the wash under the curve is tinted by the warm end of the range, so
             // it reads with the curve above it instead of against it. Both arguments get the same

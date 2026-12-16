@@ -34,11 +34,13 @@ interface ViewType {
         const val SUN = 13
         const val MOON = 14
         const val CLOCK = 15
+        const val CLIMATE = 16 // shiroikuma fork
+        const val CLIMATE_YEAR = 17 // shiroikuma fork
         const val FOOTER = -1
 
         fun isHalfSizeableBlock(viewType: Int): Boolean? {
             return when (viewType) {
-                HEADER, ALERT, PRECIPITATION_NOWCAST, DAILY, HOURLY, FOOTER -> false
+                HEADER, ALERT, PRECIPITATION_NOWCAST, DAILY, HOURLY, CLIMATE, CLIMATE_YEAR, FOOTER -> false
                 PRECIPITATION, WIND, AIR_QUALITY, POLLEN, HUMIDITY, UV, VISIBILITY, PRESSURE, SUN, MOON, CLOCK -> true
                 else -> null
             }

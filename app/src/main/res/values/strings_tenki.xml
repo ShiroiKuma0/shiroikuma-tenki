@@ -11,6 +11,69 @@
     <!-- Trend cards -->
     <string name="tenki_restore_default_view">Restore the default view</string>
 
+    <!-- Long-term averages -->
+    <string name="tenki_climate_averages">Long-term averages</string>
+    <string name="tenki_climate_period_normal">Normal %1$d–%2$d · Open-Meteo ERA5</string>
+    <string name="tenki_climate_tab_years">%1$d–%2$d</string>
+    <string name="tenki_climate_tab_recent">Last %1$d years</string>
+    <string name="tenki_climate_source_note">Daily averages of the Open-Meteo ERA5 reanalysis, smoothed over ±7 days</string>
+    <string name="tenki_climate_tab_lines">Lines</string>
+    <string name="tenki_climate_tab_band">Band and rain</string>
+    <string name="tenki_climate_tab_table">Months</string>
+    <string name="tenki_climate_tab_ring">Ring</string>
+    <string name="tenki_climate_tab_calendar">Calendar</string>
+    <string name="tenki_climate_ring_fullscreen">Show the ring full screen</string>
+    <string name="tenki_climate_period_recent">Last %3$d years, %1$d–%2$d · Open-Meteo ERA5</string>
+    <string name="tenki_climate_monthly_normals">Monthly normals · %s</string>
+    <string name="tenki_climate_loading">Loading the long-term averages…</string>
+    <string name="tenki_climate_loading_progress">Loading the long-term averages… %1$d of %2$d (%3$s)</string>
+    <string name="tenki_climate_loading_paused">Loading the long-term averages… %1$d of %2$d (%3$s) — the server asks for a pause, going on in a minute</string>
+    <string name="tenki_climate_failed">The long-term averages could not be loaded. Tap to try again.</string>
+
+    <!-- Year at a glance -->
+    <string name="tenki_climate_year">Year at a glance</string>
+    <string name="tenki_climate_year_lines">Highs and lows</string>
+    <string name="tenki_climate_year_band">Temperature range and rain</string>
+    <string name="tenki_climate_year_table">Month by month</string>
+    <string name="tenki_climate_year_ring">Year ring — drag the yellow hand round to read any day</string>
+    <string name="tenki_climate_year_calendar">Calendar</string>
+    <string name="tenki_climate_high">High</string>
+    <string name="tenki_climate_low">Low</string>
+    <string name="tenki_climate_last_years">Dotted: last %d years</string>
+    <string name="tenki_climate_rain_per_day">Rain per day</string>
+    <string name="tenki_climate_rain_scale">%1$s · highest %2$s</string>
+    <string name="tenki_climate_rainy_chance">Chance of a rainy day</string>
+    <string name="tenki_climate_sunshine">Sunshine per day</string>
+    <string name="tenki_climate_mean_temperature">Mean temperature</string>
+    <string name="tenki_climate_table_rows">Top to bottom: high, low, rain per month, rainy days, sunshine hours per day</string>
+
+    <!-- Refresh progress -->
+    <string name="tenki_refresh_climate_saved">Saved on %1$s — downloaded again after a year</string>
+    <string name="tenki_refresh_climate_piece">Piece %1$d of %2$d, %3$s</string>
+    <string name="tenki_refresh_climate_paused">Piece %1$d of %2$d, %3$s — the server asks for a pause, going on in a minute</string>
+    <string name="tenki_refresh_title">Updating %s</string>
+    <string name="tenki_refresh_title_done">%s updated</string>
+    <string name="tenki_refresh_title_cancelled">Update of %s cancelled</string>
+    <string name="tenki_refresh_steps">%1$d of %2$d steps done</string>
+    <string name="tenki_refresh_running">%d running</string>
+    <string name="tenki_refresh_failed_count">%d failed</string>
+    <string name="tenki_refresh_seconds">%d s</string>
+    <string name="tenki_refresh_location">Position and place</string>
+    <string name="tenki_refresh_assemble">Putting the forecast together</string>
+    <string name="tenki_refresh_waiting">Waiting</string>
+    <string name="tenki_refresh_downloading">Downloading…</string>
+    <string name="tenki_refresh_item_done">Done</string>
+    <string name="tenki_refresh_fresh">Still fresh, kept</string>
+    <string name="tenki_refresh_item_failed">Failed</string>
+    <string name="tenki_refresh_item_cancelled">Cancelled</string>
+    <string name="tenki_refresh_hide">Hide</string>
+    <string name="tenki_refresh_cancel">Cancel</string>
+    <string name="tenki_refresh_close">Close</string>
+
+    <!-- Stacked or tabbed sources -->
+    <string name="tenki_sources_tabs">Tabs</string>
+    <string name="tenki_sources_tabs_default">Show a card’s several sources as tabs (each card can switch at its top right)</string>
+
     <!-- Meteomap -->
     <string name="meteomap">Meteomap</string>
     <string name="meteomap_radar">1 Hour Radar</string>
@@ -24,4 +87,50 @@
     <string name="meteomap_loading">Loading frames…</string>
     <string name="meteomap_unavailable">The map could not be loaded</string>
     <string name="meteomap_attribution" translatable="false">© ČHMÚ · CC BY 4.0</string>
+    <string name="tenki_sources_main_stays_first">The main source stays first — change it in the location’s sources.</string>
+    <string name="tenki_sources_remove">Remove this source</string>
+    <string name="tenki_sources_add">Add a source</string>
+    <string name="tenki_climate_period_years">%1$d–%2$d · Open-Meteo ERA5</string>
+    <string name="tenki_climate_period_remove">Remove this period</string>
+    <string name="tenki_climate_period_add">Add a period</string>
+    <string name="tenki_climate_normals_hide">Hide the monthly normals</string>
+    <string name="tenki_climate_normals_show">Show the monthly normals</string>
+    <string name="tenki_climate_period_dialog_title">Add an averaging period</string>
+    <string name="tenki_climate_period_fixed">Fixed years</string>
+    <string name="tenki_climate_period_latest_n">The latest years</string>
+    <string name="tenki_climate_period_from">From</string>
+    <string name="tenki_climate_period_to">To</string>
+    <string name="tenki_climate_period_count">Years</string>
+    <string name="tenki_climate_period_note">Years not downloaded yet are fetched once from the archive, in five-year pieces. “The latest years” move on by themselves each January.</string>
+    <string name="tenki_climate_period_exists">This period is already shown.</string>
+    <string name="tenki_climate_period_add_button">Add</string>
+    <string name="tenki_sources_chosen_in_order">Chosen, in order</string>
+    <string name="tenki_sources_search">Search the sources</string>
+    <string name="tenki_sources_search_clear">Clear the search</string>
+    <string name="tenki_sources_state_chosen">chosen %d</string>
+    <string name="tenki_sources_state_usable">usable %d</string>
+    <string name="tenki_sources_state_key">needs a key %d</string>
+    <string name="tenki_sources_state_other">not here %d</string>
+    <string name="tenki_sources_note_key">Needs an API key</string>
+    <string name="tenki_sources_note_not_here">Not available at this location</string>
+    <string name="tenki_feature_short_forecast">Forecast</string>
+    <string name="tenki_feature_short_current">Current</string>
+    <string name="tenki_feature_short_air">Air</string>
+    <string name="tenki_feature_short_pollen">Pollen</string>
+    <string name="tenki_feature_short_minutely">Nowcast</string>
+    <string name="tenki_feature_short_alert">Alerts</string>
+    <string name="tenki_feature_short_normals">Normals</string>
+    <string name="tenki_feature_short_geocoding">Place names</string>
+    <string name="tenki_kachelmann_open">Open Kachelmannwetter</string>
+    <string name="tenki_kachelmann_use_page">Use this page</string>
+    <string name="tenki_kachelmann_page_ready">This page will be used for %s — tap “Use this page”.</string>
+    <string name="tenki_kachelmann_pick_page">Find the page for %s, then tap “Use this page”.</string>
+    <string name="tenki_kachelmann_not_a_place">This is not a place’s forecast page yet.</string>
+    <string name="tenki_kachelmann_saved">Page kept for this place.</string>
+    <string name="tenki_kachelmann_err_check">The site’s browser check did not let the page through. Open it by hand once.</string>
+    <string name="tenki_kachelmann_err_edge">The site answered with an error page — most likely no such page. Choose the page by hand.</string>
+    <string name="tenki_kachelmann_err_404">The site has no page at this address. Choose the page by hand.</string>
+    <string name="tenki_kachelmann_err_nothing">The page came without a forecast on it.</string>
+    <string name="tenki_kachelmann_no_page">No Kachelmannwetter page found within 25 km. Open the site and choose one.</string>
+    <string name="tenki_climate_view_all">All</string>
 </resources>

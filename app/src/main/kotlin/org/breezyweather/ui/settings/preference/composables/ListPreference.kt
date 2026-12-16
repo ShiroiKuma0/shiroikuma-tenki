@@ -29,6 +29,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -396,11 +397,16 @@ internal fun RadioButton(
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        androidx.compose.material3.RadioButton(
-            enabled = enabled,
-            selected = selected,
-            onClick = onClick
-        )
+        if (org.breezyweather.tenki.LocalTenkiUi.current.enabled) {
+            // shiroikuma fork: the house radio, an outlined ring with a dot
+            Box(Modifier.padding(12.dp)) { org.breezyweather.ui.common.composables.HouseRadio(selected, enabled) }
+        } else {
+            androidx.compose.material3.RadioButton(
+                enabled = enabled,
+                selected = selected,
+                onClick = onClick
+            )
+        }
         Spacer(modifier = Modifier.width(dimensionResource(R.dimen.small_margin)))
         Text(
             text = text,
