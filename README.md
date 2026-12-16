@@ -11,13 +11,14 @@ nowcasting, air quality, pollen and alerts from more than 50 weather sources —
 additions**: several forecast sources stacked side by side for the same place, meteogram-style trend
 charts, an animated radar and forecast map drawn on a basemap of our own, a live theming page that
 repaints the app as you drag a slider, a black-yellow repaint that reaches every surface upstream
-draws, two hand-cut weather-icon packs, Czechia's national weather service, headless backup
+draws, two hand-cut weather-icon packs, Czechia's national weather service, Kachelmannwetter as a
+source, long-term climate averages and a year at a glance, the whole app in Japanese and Czech, headless backup
 automation for the 保存復元 batch, app data that survives a wiped phone, and the weather feed behind
 白い熊's watch face.
 
 Installs **side-by-side** with Breezy Weather (app id `shiroikuma.tenki`).
 
-**📥 Latest release: [`6.2.2+009`](https://github.com/ShiroiKuma0/shiroikuma-tenki/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-tenki/releases)
+**📥 Latest release: [`6.2.2+040`](https://github.com/ShiroiKuma0/shiroikuma-tenki/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-tenki/releases)
 
 </div>
 
@@ -94,10 +95,18 @@ that renders every candidate — including `.ttf`/`.otf` files you import — in
 border, divider and roundness sliders all reach **0 meaning "draw nothing"**, not "the Material
 default".
 
-Reach it from Settings (first item) or by **long-pressing the settings cog** on the locations screen.
+The page follows the house page grammar: a search field that finds any item in English, Japanese or
+Czech and flashes it, a chip index whose chips are dragged to reorder the sections, an *About this
+app* block, and folding sections, each with an icon in its own colour. **Every colour the app
+paints is a role** on the page — pill frames, switches, menus, dialogs, tabs, section icons — with
+↺ per role and a reset for all. **App language** comes first: 日本語 and English pinned, then every
+language the app is mostly translated into, each with its flag, applied at once to this app only.
 
-At the top of the page sits **Export / Import**: a settable backup folder — red until it is set,
-yellow once it is — the newest archive found there, and a category checklist (UI, app settings,
+Reach it from Settings (first item), by **long-pressing the settings cog** on the locations screen,
+or by long-pressing the ≡ or the ⋮ on the main screen.
+
+Under *Export / Import* sits the backup: a settable backup directory — red until it is set,
+yellow once it is — the newest archive found there, and a category list (UI, app settings,
 weather source configuration, locations, imported fonts). Exports are written atomically, `.part`
 first and renamed only when the archive is complete, as `shiroikuma-tenki_<yyyy-MM-dd_HH-mm-ss>.zip`,
 the same filename shape every sister app uses.
@@ -188,6 +197,24 @@ forecast for the entire country and is labelled as such rather than passed off a
 The same model still reaches the app the other way too — **ČHMÚ ALADIN** is selectable in the
 Open-Meteo source at 1 km — and the two are worth stacking, since where they disagree it is the
 post-processing talking.
+
+---
+
+## 📅 Long-term averages and the year at a glance
+
+Two linked cards under the daily forecast. The averages card draws the average day of the year —
+high and low, precipitation with its chance of a wet day, sunshine, wind — a year back and a year
+ahead, from Open-Meteo's ERA5 history: the official 1991–2020 normal, the newest thirty years, the
+last ten, or **any period you add** (fixed years back to 1940, or the latest so many). The year card
+draws the chosen period five ways — lines, a band with the rain beneath, a month table, a ring with
+a hand you turn to any day, and a calendar heat map — each pinched taller or shorter on its own.
+The two cards share the chosen period: pick it in either, the other follows.
+
+## 🌦️ Kachelmannwetter as a source
+
+Kachelmannwetter's forecast — 72 hours and 14 days, worldwide — read from the place's public page
+in a hidden browser view, from the same numbers its own charts draw. When the site's browser check
+gets in the way, the refresh dialog says so, and a button opens the page to pass it by hand.
 
 ---
 

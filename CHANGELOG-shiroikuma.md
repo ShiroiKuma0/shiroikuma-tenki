@@ -6,7 +6,7 @@ only, newest on top; upstream’s own history stays in its `CHANGELOG.md`, untou
 
 Releases are named `<upstream version>+NNN`; each section says which upstream release it is built on.
 
-## Unreleased
+## 6.2.2+040 — 2026-12-16
 
 ### 白い熊 天気
 
@@ -85,7 +85,7 @@ Releases are named `<upstream version>+NNN`; each section says which upstream re
   ☰ button does. Below its minimum width the list
   slides out of view rather than being squeezed, and the location cards resize live with the
   divider. The width and the fold are remembered.
-- **Location tabs across the top**, folder tabs as in 白い熊 書類管理: tap one to switch to that
+- **Location tabs across the top**, index tabs as in 白い熊 書類管理: tap one to switch to that
   location, hold it and carry it sideways to reorder the locations, hold it and let go to open
   its menu (weather sources, delete — with Undo), “+” to add one.
 - **The location cards read name first**: the name and its line below on the left, the weather
@@ -166,6 +166,10 @@ Releases are named `<upstream version>+NNN`; each section says which upstream re
 - Build numbering: the version code is now the tracked `FORK_VERSION_CODE`, raised by one per
   build; `buildFork` refuses to overwrite an APK already in `~/tmp`. Our history moved into this
   file; upstream's `CHANGELOG.md` is theirs again.
+
+### Upstream Breezy Weather v6.2.2
+
+No new upstream release since 6.2.2+009: still built on upstream’s v6.2.2.
 
 ## 6.2.2+009 — 2026-09-28
 
