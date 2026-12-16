@@ -80,9 +80,12 @@ class TenkiRefreshDialog(
             addView(title)
             addView(summary, margins(top = 4f))
             addView(overall, margins(top = 10f, height = dp(8f).toInt()))
+            // Weighted, so that a list taller than the screen shrinks to the room left over and
+            // scrolls, instead of pushing the buttons below it out of the window (seen on the
+            // unfolded Fold6 with 34 steps: no Cancel / Hide while running, no Close after).
             addView(
                 ScrollView(context).apply { addView(rows) },
-                margins(top = 12f)
+                margins(top = 12f).apply { weight = 1f }
             )
             addView(buttons, margins(top = 14f))
         }
