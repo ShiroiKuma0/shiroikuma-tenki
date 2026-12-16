@@ -31,6 +31,7 @@ import org.breezyweather.common.utils.helpers.IntentHelper
 import org.breezyweather.domain.weather.model.getWeek
 import org.breezyweather.domain.weather.model.isToday
 import org.breezyweather.tenki.TenkiViewTheme
+import org.breezyweather.tenki.climate.TenkiClimate
 import org.breezyweather.ui.common.widgets.trend.TrendRecyclerView
 import org.breezyweather.ui.common.widgets.trend.TrendRecyclerViewAdapter
 import org.breezyweather.ui.common.widgets.trend.item.DailyTrendItemView
@@ -101,6 +102,8 @@ abstract class AbsDailyTrendAdapter(
                 // shiroikuma fork: a blank column is this source's place on the shared axis — there
                 // is no day behind it to open, and the days after it are still indexed by the
                 // source's own list, so the blanks in front come off the position again
+                // shiroikuma fork: a column of the long-term averages is no stored day either
+                if (location.forecastSource.startsWith(TenkiClimate.SOURCE_PREFIX)) return
                 val days = location.weather?.dailyForecast.orEmpty()
                 val daily = days.getOrNull(adapterPosition) ?: return
                 if (daily.isBlankColumn()) return

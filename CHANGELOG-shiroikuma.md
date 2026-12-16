@@ -10,10 +10,159 @@ Releases are named `<upstream version>+NNN`; each section says which upstream re
 
 ### 白い熊 天気
 
+- **The source dialogs in the house look.** Each feature is an explained row — its icon in its
+  own colour, the chosen sources in dim gold, a circled count (dim at nought) and a ›. The picker
+  has the filter head (search with a count and ✕, a share bar of chosen / usable / needs a key /
+  not here, tap a part to filter — the chosen part grows thicker and glows), the chosen sources pinned on top in their order with a drag
+  handle, every source with a line saying what it offers or why it cannot be chosen, outlined
+  switches or rings instead of checkboxes, and pill buttons.
+- **Source tabs can be rearranged and held.** In the hourly and daily cards, hold a tab until the
+  phone vibrates and carry it to another place: the location's order changes, the stack follows.
+  Held still, a tab offers *Remove this source* and *Add a source*; the + at the end of the row
+  opens the source picker straight away. The main source stays first in the hourly card.
+- **Any averaging period.** The averages card's tabs work the same way: *Add a period* takes fixed
+  years (from–to, back to 1940) or the latest so many years, which move on each January; *Remove
+  this period* drops one; the monthly normals can be hidden and shown again. The year card's chips
+  follow the same periods, with their own menu and +. A new period is worked out from the years
+  already downloaded, which are now kept; only years not yet on hand are fetched.
+- **The two averages cards work alike.** Tabs choose the data, pills choose the view, as in
+  every card: the year card's periods are now the same tab row as the averages card's (drag,
+  long-press menu, +, the タブ switch stacking the periods), and its five views are pills, with
+  *All* stacking them. The chosen period is shared: picking one in either card picks it in the
+  other. Tapping a period no longer hides the card until the next scroll.
+- **The 白い熊 天気 UI page, rebuilt in the house grammar.** A link to the app's settings, a
+  search field that finds every item in English, Japanese and Czech and flashes it, a chip index
+  (hold a chip to reorder the sections), the *About this app* block, and folding sections with an
+  icon in its own colour each — their order and fold state travel in the export. Every colour the
+  app paints is now a role on the page, with ↺ per role and *Reset all colours*; dialogs, menus,
+  switches, sliders, tabs and buttons read them. Buttons everywhere are outlined pills, never
+  filled; switches and radio marks in upstream's settings are the house ones.
+- **App language, first on the page.** 日本語 and English pinned, then every language the app is
+  mostly translated into, each with its flag and its own name; applied at once, to this app only.
+  The system's per-app language list offers the same few.
+- **The whole app in Czech**, and every string of ours in Japanese and Czech; the refresh rates
+  and *Best match* no longer show English.
+- **Pinch the year card's views up and down** — the lines, band, table, ring and calendar each
+  keep their own height; past the card's width the ring grows on as an upright oval.
+- **Export / Import, the colour picker and the font picker in Japanese and Czech too**, the
+  categories ticked with house switches, the main button in the thick frame.
+- **Long-press labels in the house look** — black with a yellow frame, on the main screen's
+  buttons and the details screen;
+  the main screen's pencil and ⋮ are yellow, and holding the ⋮ opens the 白い熊 天気 UI page.
+- **Reordering sources keeps the page where it is** — and with the tabs off, each stacked
+  source has a drag handle at the right of its name to carry it up or down.
+- **Weather alerts in the house look**: the alert card and an alerted location are framed in red
+  instead of tinted pink.
+- **The location search shows how many places it found, and ✕ clears it.**
+- **The settings lists' icons in the house colours.**
+- **Every menu in the house look.** The ⋮ on the main screen, the chart menu on the details
+  screen, the live-wallpaper and widget choosers are outlined pills now, the value in use in the
+  thick frame.
+- **Kachelmannwetter as a forecast source**, worldwide, on by default for new locations (add it to
+  existing ones with *Add a source*). Up to 72 hours (temperature, dew point, wind with its
+  direction, gusts, rain, snow, the weather symbol, and the chance of precipitation for the first
+  24), up to 14 days (high and low for ten, precipitation and its chance, gusts and sunshine for
+  all fourteen; for the first three the site's own day panels — symbols, wind, the day's total)
+  and the present hour. It is read from the place's public page in a hidden browser view at each
+  refresh, from the same numbers its charts draw. The page is found through the place's
+  GeoNames id (Open-Meteo's place search, nearest within 25 km). When the site's browser check
+  refuses the view, or the page cannot be found, the source's row in the refresh dialog says
+  which, and its *Open Kachelmannwetter ›* button shows the site by hand: pass the check or find
+  the place, tap *Use this page* (accepted only on a page with a forecast).
 - **The location search runs as you type.** It waits until typing pauses (0.6 s, at least two
   letters), so fast typing never fires a request per key; a newer query cancels the one still
   running, and the request is built and sent off the UI thread, so the screen never freezes.
   Enter still searches at once.
+- **A new location comes with every forecast source that works there**, in both the hourly and
+  the daily list, the best local one first — no more ticking them by hand. Unconfigured sources
+  (no API key) stay out. Where only one source can be chosen, the best configured local one is
+  taken, and an unconfigured default (AccuWeather without a key) gives way to one that works.
+- **The split screen has a pull bar**, as in 白い熊 GNU Jami: a yellow bar on the divider between
+  the location list and the weather. Move it sideways (or long-press the divider) and the list
+  follows the finger to any width; drag it to the far left and the list folds away, the bar then
+  waiting at the left edge to pull it back (it can be grabbed a finger's width in, clear of the
+  system's back gesture). A tap on the bar folds the list away or brings it back out, as the
+  ☰ button does. Below its minimum width the list
+  slides out of view rather than being squeezed, and the location cards resize live with the
+  divider. The width and the fold are remembered.
+- **Location tabs across the top**, folder tabs as in 白い熊 書類管理: tap one to switch to that
+  location, hold it and carry it sideways to reorder the locations, hold it and let go to open
+  its menu (weather sources, delete — with Undo), “+” to add one.
+- **The location cards read name first**: the name and its line below on the left, the weather
+  icon after them, the drag handle at the right edge. They never shrink below their natural
+  width: dragged narrower, the list cuts them off under the split, as Jami's chat list does —
+  the handle goes first, then the icon, the name last, never squeezed to "…".
+- **Long-term averages, a card of their own under the daily forecast**, drawn by the same chart
+  and with the same tabs: the average day of the year — high and low, precipitation with its
+  rain and snow and the chance of a wet day (≥ 1 mm), sunshine, wind — a year back and a year
+  ahead of today, running on through the turn of the year. Stacked sources: the 1991–2020 normal
+  and the last ten years, both from Open-Meteo’s ERA5 history (fetched once per place, about
+  35 years, kept for a year), and the location’s own monthly normals source where it has one
+  (temperatures only, smoothed to the day). New places get the card under the daily forecast;
+  an existing card list gets it once, in the same spot.
+- **The year at a glance, a card under the long-term averages**: the 1991–2020 normal drawn five
+  ways at once, none of them scrolled — the highs and lows as lines (the last ten years dotted
+  over them), the low-to-high band with the rain per day beneath, a month-by-month table (high,
+  low, rain, rainy days, sunshine), a year ring with a yellow hand that starts on today and
+  follows the finger round to any day, its values boxed underneath, and a calendar heat map
+  coloured by the mean temperature with a rain dot sized by the day’s rain and a full key for
+  both. Every value in the reader’s own units.
+- **The long-term averages no longer fail with HTTP 429**: the free archive counts a long
+  request as many calls and allows 600 a minute, so seven stretches in a row ran out on the last
+  one. The stretches are now paced, a 429 is waited out and the download goes on where it was
+  refused, and stretches already downloaded are kept until the tables are built.
+- The documentation's links to upstream's numbered issues, pull requests and discussions point
+  at upstream again — rewritten to our repository, they led nowhere.
+- **The year card draws either thirty-year normal**: two chips under its title choose 1991–2020
+  or the newest thirty years (1996–2025 this year); the choice is kept.
+- The refresh dialog's Cancel is red, frame and label, still unfilled — it stops something.
+- **The refresh dialog lists the long-term averages**: saved ones say when they were downloaded
+  (they are kept a year); missing ones are downloaded piece by piece in the dialog, which waits
+  for them before it closes.
+- **The year card takes tabs too**: its five views (lines, band and rain, months, ring,
+  calendar) stack or show one at a time, by the same switch as the other cards.
+- **The ring is bigger, and opens full screen**: its key no longer sits under it but over the
+  corner across from the hand, and moves over as the hand goes round; a button opens the ring
+  alone on the screen, and the hand comes back to the card where it was left.
+- Tab rows wider than the screen can be swiped sideways — the location swipe took every
+  horizontal drag before, so cut-off tabs could not be reached.
+- **The long-term averages gain a second thirty-year normal**: the newest thirty complete
+  years (1996–2025 this year) beside the official 1991–2020, as a source of its own; the tabs
+  name the years only, and the card says once what the data is.
+- A source's heading in a stacked card is bold and underlined, in the accent.
+- **Charts, finer**: a figure too wide for its column is set smaller instead of being cut off,
+  and never crosses the column's edge; a low reading stays out of the foot line, where the rain
+  figure is printed; today in the daily charts and now in the hourly ones carry a small accent
+  triangle at the top; the month and year lines carry the month's name and the year; the
+  temperature fill fades towards the floor, so the banding and the week lines show through.
+- **Sources as tabs or stacked, per card**: a card with several sources (hourly, daily,
+  long-term averages) has a switch at its top right — on, the sources become tabs and one
+  chart shows at a time; off, they stack as before. Tabs are the default; the default is on the
+  白い熊 天気 UI page, and setting it there puts every card back on it.
+- **The daily charts mark the calendar**: a faint line before each Saturday, a dim one before
+  each Monday, the accent before the 1st of a month and a thick accent line before 1 January —
+  in the daily forecast and the long-term averages alike.
+- Stacked charts sit closer together: less empty space under each one.
+- The long-term averages say how far the download is (“3 of 7, 2001–2005”) and, when it fails,
+  why — the reason is also logged at error level, readable over adb.
+- **A pull-down refresh shows its progress**: a dialog lists every step — the position and
+  place, each weather source with what it fetches (forecast, current, air quality, …), and the
+  final assembly — each marked waiting, downloading (with a running bar), done, still fresh
+  and kept, or failed, with its time; above them a bar for the whole, “N of M steps done”, how
+  many are running and failed, and the time taken. Hide lets the refresh run on out of sight,
+  Cancel stops it and keeps the weather already shown. A clean refresh closes the dialog by
+  itself; one with a failure waits for Close, so the failed source can be seen. Only a refresh
+  started by hand opens it — the app’s own refreshes stay quiet.
+- **A pinch now goes one way**: spread the fingers sideways and the columns widen, as before;
+  spread them up and down and the chart grows taller or shorter. Each card keeps its own height
+  — the hourly, the daily and the long-term averages — and every chart stacked on it follows.
+- The long-term averages download in five-year pieces, each retried once: a place the archive
+  had not served lately took over two minutes in one piece and timed out (Saba). Two cards
+  asking at the same moment now share one download instead of tripping each other into
+  “could not be loaded”.
+- The trend card’s reset button, the Meteomap and the “N updates failed” notification are in
+  Japanese.
+- The eight source-dialog strings that showed in English (“Add a source”, …) are in Japanese.
 - Build numbering: the version code is now the tracked `FORK_VERSION_CODE`, raised by one per
   build; `buildFork` refuses to overwrite an APK already in `~/tmp`. Our history moved into this
   file; upstream's `CHANGELOG.md` is theirs again.

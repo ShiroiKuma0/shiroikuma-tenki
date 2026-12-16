@@ -34,6 +34,8 @@ import org.breezyweather.ui.main.adapters.main.holder.AbstractMainViewHolder
 import org.breezyweather.ui.main.adapters.main.holder.AirQualityViewHolder
 import org.breezyweather.ui.main.adapters.main.holder.AlertViewHolder
 import org.breezyweather.ui.main.adapters.main.holder.ClockViewHolder
+import org.breezyweather.ui.main.adapters.main.holder.ClimateViewHolder
+import org.breezyweather.ui.main.adapters.main.holder.ClimateYearViewHolder
 import org.breezyweather.ui.main.adapters.main.holder.DailyViewHolder
 import org.breezyweather.ui.main.adapters.main.holder.FooterViewHolder
 import org.breezyweather.ui.main.adapters.main.holder.HeaderViewHolder
@@ -187,6 +189,8 @@ class MainAdapter(
         ViewType.ALERT -> AlertViewHolder(parent)
         ViewType.PRECIPITATION_NOWCAST -> PrecipitationNowcastViewHolder(parent)
         ViewType.DAILY -> DailyViewHolder(parent)
+        ViewType.CLIMATE -> ClimateViewHolder(parent)
+        ViewType.CLIMATE_YEAR -> ClimateYearViewHolder(parent)
         ViewType.HOURLY -> HourlyViewHolder(parent)
         ViewType.PRECIPITATION -> PrecipitationViewHolder(parent)
         ViewType.WIND -> WindViewHolder(parent)
@@ -280,6 +284,8 @@ class MainAdapter(
             // TODO: #1972 - Remove below when we have figured out how to avoid the touch conflict with the chart
             ViewType.DAILY,
             ViewType.HOURLY,
+            ViewType.CLIMATE,
+            ViewType.CLIMATE_YEAR,
             ViewType.PRECIPITATION_NOWCAST
         )
     }
@@ -344,6 +350,8 @@ class MainAdapter(
         private fun getViewType(cardDisplay: CardDisplay): Int = when (cardDisplay) {
             CardDisplay.CARD_NOWCAST -> ViewType.PRECIPITATION_NOWCAST
             CardDisplay.CARD_DAILY_FORECAST -> ViewType.DAILY
+            CardDisplay.CARD_CLIMATE -> ViewType.CLIMATE
+            CardDisplay.CARD_CLIMATE_YEAR -> ViewType.CLIMATE_YEAR
             CardDisplay.CARD_HOURLY_FORECAST -> ViewType.HOURLY
             CardDisplay.CARD_PRECIPITATION -> ViewType.PRECIPITATION
             CardDisplay.CARD_WIND -> ViewType.WIND
@@ -361,6 +369,8 @@ class MainAdapter(
         private fun getCardDisplay(viewType: Int): CardDisplay? = when (viewType) {
             ViewType.PRECIPITATION_NOWCAST -> CardDisplay.CARD_NOWCAST
             ViewType.DAILY -> CardDisplay.CARD_DAILY_FORECAST
+            ViewType.CLIMATE -> CardDisplay.CARD_CLIMATE
+            ViewType.CLIMATE_YEAR -> CardDisplay.CARD_CLIMATE_YEAR
             ViewType.HOURLY -> CardDisplay.CARD_HOURLY_FORECAST
             ViewType.PRECIPITATION -> CardDisplay.CARD_PRECIPITATION
             ViewType.WIND -> CardDisplay.CARD_WIND

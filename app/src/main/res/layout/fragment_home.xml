@@ -34,6 +34,12 @@
                 app:titleTextAppearance="?attr/textAppearanceHeadline6"
                 tools:ignore="RtlSymmetry" />
 
+            <!-- shiroikuma fork: the locations as folder tabs, as in 白い熊 書類管理 -->
+            <org.breezyweather.tenki.TenkiLocationTabBar
+                android:id="@+id/location_tabs"
+                android:layout_width="match_parent"
+                android:layout_height="42dp" />
+
         </com.google.android.material.appbar.AppBarLayout>
 
         <androidx.coordinatorlayout.widget.CoordinatorLayout

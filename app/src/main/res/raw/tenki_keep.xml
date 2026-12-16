@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- shiroikuma fork: the language picker's flags are looked up by name; keep them from the shrinker. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/tenki_flag_*" />

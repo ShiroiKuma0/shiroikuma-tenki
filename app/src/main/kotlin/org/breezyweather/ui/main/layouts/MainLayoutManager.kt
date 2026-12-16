@@ -38,9 +38,22 @@ class MainLayoutManager(
         mDataSetChanged = true
     }
 
+    /**
+     * shiroikuma fork: the place to come back to after the next data change, instead of the top —
+     * set for an update of the same place (a source reordered, added or removed, a refresh).
+     */
+    private var keptPlace: Pair<Int, Int>? = null
+
+    fun keepPlaceOnce() {
+        val first = getChildAt(0) ?: return
+        keptPlace = getPosition(first) to getDecoratedTop(first) - paddingTop
+    }
+
     override fun onItemsChanged(recyclerView: RecyclerView) {
         super.onItemsChanged(recyclerView)
-        scrollToPosition(0)
+        val kept = keptPlace
+        keptPlace = null
+        if (kept != null) scrollToPositionWithOffset(kept.first, kept.second) else scrollToPosition(0)
         mDataSetChanged = true
     }
 

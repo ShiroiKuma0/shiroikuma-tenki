@@ -13,6 +13,13 @@ import org.gradle.api.tasks.TaskProvider
 import org.gradle.kotlin.dsl.TaskContainerScope
 
 private val emptyResourcesElement = "<resources>\\s*</resources>|<resources/>".toRegex()
+/** shiroikuma fork: the short list — see the filter below. English is the default resources. */
+private val TENKI_LANGUAGES = setOf(
+    "ar", "az", "be", "bg", "bs", "ca", "cs", "da", "de", "el", "eo", "es", "et", "fa", "fi", "fr",
+    "ga", "gl", "he", "hr", "hu", "id", "it", "ja", "kn", "ko", "lt", "lv", "nl", "pl", "pt", "ro",
+    "ru", "sk", "sr", "sv", "ta", "th", "tr", "uk", "vi", "zh-CN", "zh-TW"
+)
+
 private val valuesPrefix = "values(-(b\\+)?)?".toRegex()
 
 fun TaskContainerScope.registerLocalesConfigTask(project: Project): TaskProvider<Task> {
@@ -22,6 +29,13 @@ fun TaskContainerScope.registerLocalesConfigTask(project: Project): TaskProvider
                 .matching { include("**/strings.xml") }
                 .filterNot { it.readText().contains(emptyResourcesElement) }
                 .map { it.parentFile.name }
+                // shiroikuma fork: only the languages the app is fully or mostly translated into
+                // (four fifths of upstream's strings or more), one per language — the picker on the
+                // UI page and the system's own per-app language list both read this
+                .filter { folder ->
+                    val tag = folder.replace(valuesPrefix, "").replace("-r", "-").replace("+", "-")
+                    tag.isBlank() || tag in TENKI_LANGUAGES
+                }
                 .sorted()
                 .joinToString(separator = "\n") {
                     val language = it

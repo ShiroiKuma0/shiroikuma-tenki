@@ -273,6 +273,24 @@ class TenkiUiConfig(context: Context) {
         set(v) = putBool(KEY_CHART_SCROLL_SYNC, v)
 
     /**
+     * Whether a card with several sources shows them as tabs, one at a time, rather than stacked.
+     * On by default; each card can flip it for itself with the switch at its top right.
+     */
+    var sourcesAsTabs: Boolean
+        get() = bool(KEY_SOURCES_AS_TABS, true)
+        set(v) = putBool(KEY_SOURCES_AS_TABS, v)
+
+    /** A card's own choice, or the default when it has made none. */
+    fun sourcesAsTabsFor(card: String): Boolean = bool(KEY_SOURCES_AS_TABS + "_" + card, sourcesAsTabs)
+
+    fun setSourcesAsTabsFor(card: String, v: Boolean) = putBool(KEY_SOURCES_AS_TABS + "_" + card, v)
+
+    /** Forgets every card's own choice, so all of them follow the default again. */
+    fun clearSourcesAsTabsPerCard() = prefs.edit {
+        prefs.all.keys.filter { it.startsWith(KEY_SOURCES_AS_TABS + "_") }.forEach { remove(it) }
+    }
+
+    /**
      * Whether the Meteomap's clock reads 24-hour. On by default: a map of a country that keeps a
      * 24-hour clock has no business showing AM and PM.
      */
@@ -354,9 +372,35 @@ class TenkiUiConfig(context: Context) {
         }
     }
 
+    private fun colorKey(slot: TenkiUiState.ColorSlot) = when (slot) {
+        TenkiUiState.ColorSlot.BACKGROUND -> KEY_BG
+        TenkiUiState.ColorSlot.SURFACE -> KEY_SURFACE
+        TenkiUiState.ColorSlot.TEXT -> KEY_TEXT
+        TenkiUiState.ColorSlot.TEXT_DIM -> KEY_TEXT_DIM
+        TenkiUiState.ColorSlot.ACCENT -> KEY_ACCENT
+        TenkiUiState.ColorSlot.BORDER -> KEY_BORDER
+        TenkiUiState.ColorSlot.DIVIDER -> KEY_DIVIDER
+        TenkiUiState.ColorSlot.ICON -> KEY_ICON
+        TenkiUiState.ColorSlot.WARN -> KEY_WARN
+    }
+
+    /** shiroikuma fork: one foundation colour back to its default. */
+    fun resetColor(slot: TenkiUiState.ColorSlot) = prefs.edit(commit = true) { remove(colorKey(slot)) }
+
+    fun isColorSet(slot: TenkiUiState.ColorSlot) = prefs.contains(colorKey(slot))
+
+    /** shiroikuma fork: the UI page's own arrangement — section order and open sections — kept here
+     *  so that it travels in the export with the colours. */
+    var pageOrder: String
+        get() = str(KEY_PAGE_ORDER)
+        set(v) = putStr(KEY_PAGE_ORDER, v)
+    var pageOpen: String
+        get() = str(KEY_PAGE_OPEN)
+        set(v) = putStr(KEY_PAGE_OPEN, v)
+
     /** Back to the house black-yellow defaults. */
     fun resetToDefaults() {
-        // The backup folder is not a look, and re-picking a SAF tree means another permission
+        // The backup directory is not a look, and re-picking a SAF tree means another permission
         // dance — a "restore the defaults" of the *theme* must not throw it away.
         val keptExportDir = exportDir
         prefs.edit { clear() }
@@ -365,6 +409,8 @@ class TenkiUiConfig(context: Context) {
 
     companion object {
         const val PREFS = "tenki_ui"
+        private const val KEY_PAGE_ORDER = "page_order"
+        private const val KEY_PAGE_OPEN = "page_open"
 
         /** Pure yellow — 白い熊's yellow is never a softer shade. */
         const val YELLOW = 0xFFFFFF00.toInt()
@@ -426,6 +472,7 @@ class TenkiUiConfig(context: Context) {
         private const val KEY_DAILY_COLUMN_ZOOM = "daily_column_zoom"
         private const val KEY_DAILY_DAYS_VISIBLE = "daily_days_visible"
         private const val KEY_CHART_SCROLL_SYNC = "chart_scroll_sync"
+        private const val KEY_SOURCES_AS_TABS = "sources_as_tabs"
         private const val KEY_CHART_DEFAULTS_REV = "chart_defaults_rev"
         private const val KEY_METEOMAP_CLOCK_24H = "meteomap_clock_24h"
         private const val KEY_METEOMAP_HIDDEN_CITIES = "meteomap_hidden_cities"

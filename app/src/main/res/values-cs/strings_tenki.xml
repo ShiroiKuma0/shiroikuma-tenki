@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  shiroikuma fork: the Czech of values/strings_tenki.xml, kept in its own file for the same
+  reason — a rebase onto a new upstream release never has to merge it into upstream's strings.xml.
+-->
+<resources>
+    <!-- Trend cards -->
+    <string name="tenki_restore_default_view">Obnovit výchozí zobrazení</string>
+
+    <!-- Long-term averages -->
+    <string name="tenki_climate_averages">Dlouhodobé průměry</string>
+    <string name="tenki_climate_period_normal">Normál %1$d–%2$d · Open-Meteo ERA5</string>
+    <string name="tenki_climate_tab_years">%1$d–%2$d</string>
+    <string name="tenki_climate_tab_recent">Posledních %1$d let</string>
+    <string name="tenki_climate_source_note">Denní průměry reanalýzy Open-Meteo ERA5, vyhlazené v rozmezí ±7 dní</string>
+    <string name="tenki_climate_tab_lines">Křivky</string>
+    <string name="tenki_climate_tab_band">Rozpětí a srážky</string>
+    <string name="tenki_climate_tab_table">Měsíce</string>
+    <string name="tenki_climate_tab_ring">Kruh</string>
+    <string name="tenki_climate_tab_calendar">Kalendář</string>
+    <string name="tenki_climate_ring_fullscreen">Zobrazit kruh na celou obrazovku</string>
+    <string name="tenki_climate_period_recent">Posledních %3$d let, %1$d–%2$d · Open-Meteo ERA5</string>
+    <string name="tenki_climate_monthly_normals">Měsíční normály · %s</string>
+    <string name="tenki_climate_loading">Načítání dlouhodobých průměrů…</string>
+    <string name="tenki_climate_loading_progress">Načítání dlouhodobých průměrů… %1$d z %2$d (%3$s)</string>
+    <string name="tenki_climate_loading_paused">Načítání dlouhodobých průměrů… %1$d z %2$d (%3$s) — server žádá o pauzu, pokračování za minutu</string>
+    <string name="tenki_climate_failed">Dlouhodobé průměry se nepodařilo načíst. Klepnutím to zkusíte znovu.</string>
+
+    <!-- Year at a glance -->
+    <string name="tenki_climate_year">Rok v kostce</string>
+    <string name="tenki_climate_year_lines">Maxima a minima</string>
+    <string name="tenki_climate_year_band">Rozpětí teplot a srážky</string>
+    <string name="tenki_climate_year_table">Měsíc po měsíci</string>
+    <string name="tenki_climate_year_ring">Roční kruh — otáčením žluté ručičky zobrazíte kterýkoli den</string>
+    <string name="tenki_climate_year_calendar">Kalendář</string>
+    <string name="tenki_climate_high">Maximum</string>
+    <string name="tenki_climate_low">Minimum</string>
+    <string name="tenki_climate_last_years">Tečkovaně: posledních %d let</string>
+    <string name="tenki_climate_rain_per_day">Srážky za den</string>
+    <string name="tenki_climate_rain_scale">%1$s · nejvýše %2$s</string>
+    <string name="tenki_climate_rainy_chance">Pravděpodobnost deštivého dne</string>
+    <string name="tenki_climate_sunshine">Hodiny slunce za den</string>
+    <string name="tenki_climate_mean_temperature">Průměrná teplota</string>
+    <string name="tenki_climate_table_rows">Shora dolů: maximum, minimum, srážky za měsíc, deštivé dny, hodiny slunce za den</string>
+
+    <!-- Refresh progress -->
+    <string name="tenki_refresh_climate_saved">Uloženo %1$s — po roce se stáhne znovu</string>
+    <string name="tenki_refresh_climate_piece">Část %1$d z %2$d, %3$s</string>
+    <string name="tenki_refresh_climate_paused">Část %1$d z %2$d, %3$s — server žádá o pauzu, pokračování za minutu</string>
+    <string name="tenki_refresh_title">Aktualizace: %s</string>
+    <string name="tenki_refresh_title_done">Aktualizováno: %s</string>
+    <string name="tenki_refresh_title_cancelled">Aktualizace zrušena: %s</string>
+    <string name="tenki_refresh_steps">Hotovo %1$d z %2$d kroků</string>
+    <string name="tenki_refresh_running">Probíhá: %d</string>
+    <string name="tenki_refresh_failed_count">Selhalo: %d</string>
+    <string name="tenki_refresh_seconds">%d s</string>
+    <string name="tenki_refresh_location">Poloha a místo</string>
+    <string name="tenki_refresh_assemble">Sestavování předpovědi</string>
+    <string name="tenki_refresh_waiting">Čeká se</string>
+    <string name="tenki_refresh_downloading">Stahování…</string>
+    <string name="tenki_refresh_item_done">Hotovo</string>
+    <string name="tenki_refresh_fresh">Stále aktuální, ponecháno</string>
+    <string name="tenki_refresh_item_failed">Selhalo</string>
+    <string name="tenki_refresh_item_cancelled">Zrušeno</string>
+    <string name="tenki_refresh_hide">Skrýt</string>
+    <string name="tenki_refresh_cancel">Zrušit</string>
+    <string name="tenki_refresh_close">Zavřít</string>
+
+    <!-- Stacked or tabbed sources -->
+    <string name="tenki_sources_tabs">Záložky</string>
+    <string name="tenki_sources_tabs_default">Zobrazovat více zdrojů karty jako záložky (každou kartu lze přepnout vpravo nahoře)</string>
+
+    <!-- Meteomap -->
+    <string name="meteomap">Meteomapa</string>
+    <string name="meteomap_radar">Radar za 1 hodinu</string>
+    <string name="meteomap_nowcast">Nowcasting</string>
+    <string name="meteomap_observed">Naměřeno</string>
+    <string name="meteomap_play">Přehrát</string>
+    <string name="meteomap_pause">Pozastavit</string>
+    <string name="meteomap_loop">Opakovat</string>
+    <string name="meteomap_speed">Rychlost</string>
+    <string name="meteomap_loading">Načítání snímků…</string>
+    <string name="meteomap_unavailable">Mapu se nepodařilo načíst</string>
+    <string name="tenki_sources_main_stays_first">Hlavní zdroj zůstává první — změníte ho ve zdrojích daného místa.</string>
+    <string name="tenki_sources_remove">Odebrat tento zdroj</string>
+    <string name="tenki_sources_add">Přidat zdroj</string>
+    <string name="tenki_climate_period_years">%1$d–%2$d · Open-Meteo ERA5</string>
+    <string name="tenki_climate_period_remove">Odebrat toto období</string>
+    <string name="tenki_climate_period_add">Přidat období</string>
+    <string name="tenki_climate_normals_hide">Skrýt měsíční normály</string>
+    <string name="tenki_climate_normals_show">Zobrazit měsíční normály</string>
+    <string name="tenki_climate_period_dialog_title">Přidat období průměrování</string>
+    <string name="tenki_climate_period_fixed">Pevně daná léta</string>
+    <string name="tenki_climate_period_latest_n">Poslední léta</string>
+    <string name="tenki_climate_period_from">Od</string>
+    <string name="tenki_climate_period_to">Do</string>
+    <string name="tenki_climate_period_count">Počet let</string>
+    <string name="tenki_climate_period_note">Léta, která ještě nejsou stažená, se jednou stáhnou z archivu po pětiletých částech. „Poslední léta“ se každý leden sama posunou.</string>
+    <string name="tenki_climate_period_exists">Toto období je již zobrazeno.</string>
+    <string name="tenki_climate_period_add_button">Přidat</string>
+    <string name="tenki_sources_chosen_in_order">Vybrané, v pořadí</string>
+    <string name="tenki_sources_search">Hledat ve zdrojích</string>
+    <string name="tenki_sources_search_clear">Vymazat hledání</string>
+    <string name="tenki_sources_state_chosen">vybrané %d</string>
+    <string name="tenki_sources_state_usable">použitelné %d</string>
+    <string name="tenki_sources_state_key">vyžadují klíč %d</string>
+    <string name="tenki_sources_state_other">zde nedostupné %d</string>
+    <string name="tenki_sources_note_key">Vyžaduje klíč API</string>
+    <string name="tenki_sources_note_not_here">V tomto místě není k dispozici</string>
+    <string name="tenki_feature_short_forecast">Předpověď</string>
+    <string name="tenki_feature_short_current">Aktuální</string>
+    <string name="tenki_feature_short_air">Ovzduší</string>
+    <string name="tenki_feature_short_pollen">Alergeny</string>
+    <string name="tenki_feature_short_minutely">Nejbližší srážky</string>
+    <string name="tenki_feature_short_alert">Výstrahy</string>
+    <string name="tenki_feature_short_normals">Normály</string>
+    <string name="tenki_feature_short_geocoding">Názvy míst</string>
+    <string name="tenki_kachelmann_open">Otevřít Kachelmannwetter</string>
+    <string name="tenki_kachelmann_use_page">Použít tuto stránku</string>
+    <string name="tenki_kachelmann_page_ready">Tato stránka bude použita pro %s — klepněte na „Použít tuto stránku“.</string>
+    <string name="tenki_kachelmann_pick_page">Najděte stránku pro %s a pak klepněte na „Použít tuto stránku“.</string>
+    <string name="tenki_kachelmann_not_a_place">Toto ještě není stránka s předpovědí pro konkrétní místo.</string>
+    <string name="tenki_kachelmann_saved">Stránka pro toto místo byla uložena.</string>
+    <string name="tenki_kachelmann_err_check">Kontrola prohlížeče na webu stránku nepropustila. Otevřete ji jednou ručně.</string>
+    <string name="tenki_kachelmann_err_edge">Web odpověděl chybovou stránkou — taková stránka nejspíš neexistuje. Vyberte stránku ručně.</string>
+    <string name="tenki_kachelmann_err_404">Na této adrese web žádnou stránku nemá. Vyberte stránku ručně.</string>
+    <string name="tenki_kachelmann_err_nothing">Stránka neobsahovala žádnou předpověď.</string>
+    <string name="tenki_kachelmann_no_page">Do 25 km nebyla nalezena žádná stránka Kachelmannwetter. Otevřete web a nějakou vyberte.</string>
+    <string name="tenki_climate_view_all">Vše</string>
+</resources>

@@ -53,6 +53,9 @@ class DailyViewHolder(parent: ViewGroup) : AbstractMainCardViewHolder(
 
     // shiroikuma fork: one chart per selected forecast source, rebuilt on every bind
     private val sourceContainer: LinearLayout = itemView.findViewById(R.id.daily_block_source_container)
+
+    // shiroikuma fork: the stacked / tabbed switch at the card's top right
+    private val modeHost: android.widget.FrameLayout = itemView.findViewById(R.id.daily_block_sources_mode)
     private val charts = mutableListOf<SourceChart>()
 
     private class SourceChart(
@@ -93,6 +96,7 @@ class DailyViewHolder(parent: ViewGroup) : AbstractMainCardViewHolder(
         )
         sourceContainer.removeAllViews()
         charts.clear()
+        val modeSources = mutableListOf<SourceViewMode.Source>()
 
         blocks.forEach { block ->
             val sourceView = LayoutInflater.from(context)
@@ -114,6 +118,10 @@ class DailyViewHolder(parent: ViewGroup) : AbstractMainCardViewHolder(
             val scrollBar = TrendRecyclerViewScrollBar()
             recyclerView.setHasFixedSize(true)
             recyclerView.addItemDecoration(scrollBar)
+            // shiroikuma fork: where the weeks, weekends, months and years turn
+            recyclerView.addItemDecoration(
+                org.breezyweather.ui.common.widgets.trend.DayDividerDecoration(block.location)
+            )
             charts.add(
                 SourceChart(
                     adapter = DailyTrendAdapter(activity, recyclerView).apply { bindData(block.location) },
@@ -123,6 +131,7 @@ class DailyViewHolder(parent: ViewGroup) : AbstractMainCardViewHolder(
                 )
             )
             sourceContainer.addView(sourceView)
+            modeSources.add(SourceViewMode.Source(block.sourceId, block.name, sourceView, nameView))
         }
 
         val trendAdapter = charts.firstOrNull()?.adapter ?: return
@@ -228,6 +237,25 @@ class DailyViewHolder(parent: ViewGroup) : AbstractMainCardViewHolder(
             }
             chart.scrollBar.resetColor(activity)
         }
+
+        // shiroikuma fork: a vertical pinch on any chart sets the height of all of them
+        TrendRecyclerView.linkHeights(
+            charts.map { it.recyclerView },
+            get = { TenkiViewTheme.state(context).dailyChartHeight },
+            set = { TenkiViewTheme.state(context).updateDailyChartHeight(it) }
+        )
+
+        // shiroikuma fork: stacked, or one source at a time under tabs
+        val actions = SourceTabActions.forecast(activity, location, daily = true)
+        SourceViewMode.apply(
+            "daily",
+            modeHost,
+            sourceContainer,
+            modeSources,
+            onReorder = actions?.onReorder,
+            menu = actions?.menu,
+            onNew = actions?.onNew
+        )
 
         // shiroikuma fork: one axis only holds while nobody swipes a chart on its own
         if (TenkiViewTheme.state(context).chartScrollSync) {

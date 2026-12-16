@@ -53,6 +53,18 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@+id/daily_block_title" />
 
+        <!-- shiroikuma fork: the stacked / tabbed switch, beside the reset button. Shown only when
+             the card has several sources. -->
+        <FrameLayout
+            android:id="@+id/daily_block_sources_mode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@+id/daily_block_title"
+            app:layout_constraintEnd_toStartOf="@+id/daily_block_reset_view"
+            app:layout_constraintTop_toTopOf="@+id/daily_block_title" />
+
         <TextView
             android:id="@+id/daily_block_subtitle"
             android:layout_marginTop="2dp"

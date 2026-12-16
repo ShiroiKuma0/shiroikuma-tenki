@@ -55,6 +55,19 @@ abstract class AbstractMainViewHolder(
         }
     }
 
+    /**
+     * shiroikuma fork: binds again a card already on screen — after a tap or a finished download —
+     * without hiding it for an enter animation that only the next scroll would start.
+     */
+    protected fun rebindInPlace(rebind: (listAnimationEnabled: Boolean) -> Unit) {
+        val wasInScreen = mInScreen
+        rebind(false)
+        if (wasInScreen) {
+            mInScreen = true
+            onEnterScreen()
+        }
+    }
+
     val top
         get() = itemView.top
 

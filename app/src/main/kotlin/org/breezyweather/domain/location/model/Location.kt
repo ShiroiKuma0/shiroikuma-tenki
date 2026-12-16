@@ -69,7 +69,20 @@ fun Location.applyDefaultPreset(sourceManager: SourceManager): Location {
         normalsSource = sourceManager.getBestSourceForFeatureOrDefault(this, SourceFeature.NORMALS)?.id,
         reverseGeocodingSource = sourceManager
             .getBestSourceForFeatureOrDefault(this, SourceFeature.REVERSE_GEOCODING)?.id
-    )
+    ).withAllForecastSources(sourceManager)
+}
+
+/**
+ * shiroikuma fork: a new location gets every forecast source that works there, in both chart
+ * lists — the chosen [Location.forecastSource] first, then the rest, most local first — so that
+ * nobody has to tick them one by one. Removing some is one tap each in the source dialog.
+ */
+fun Location.withAllForecastSources(sourceManager: SourceManager): Location {
+    val all = (
+        listOf(forecastSource) +
+            sourceManager.getUsableSourcesForFeature(this, SourceFeature.FORECAST).map { it.id }
+        ).distinct()
+    return copy(forecastSources = all, dailyForecastSources = all)
 }
 
 fun Location.isCloseTo(location: Location): Boolean {

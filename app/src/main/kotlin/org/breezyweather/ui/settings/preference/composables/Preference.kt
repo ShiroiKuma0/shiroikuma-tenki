@@ -168,7 +168,7 @@ fun PreferenceView(
             {
                 Icon(
                     painter = painterResource(iconId),
-                    tint = MaterialTheme.colorScheme.onSurface,
+                    tint = settingsIconTint(iconId) ?: MaterialTheme.colorScheme.onSurface,
                     contentDescription = null,
                     modifier = Modifier.size(24.dp)
                 )
@@ -224,4 +224,27 @@ fun PreferenceView(
             null
         }
     )
+}
+
+/**
+ * shiroikuma fork: the settings lists' icons in the house colours, one meaning each — never the
+ * same colour twice in a row on the root list. Null keeps upstream's tint (the page switched off,
+ * or an icon with no colour of its own).
+ */
+@Composable
+private fun settingsIconTint(@DrawableRes iconId: Int): androidx.compose.ui.graphics.Color? {
+    val ui = org.breezyweather.tenki.LocalTenkiUi.current
+    if (!ui.enabled) return null
+    val role = when (iconId) {
+        R.drawable.ic_palette -> org.breezyweather.tenki.TenkiRole.SECTION_BASE
+        R.drawable.ic_sync -> org.breezyweather.tenki.TenkiRole.SECTION_CONTROLS
+        R.drawable.ic_home -> org.breezyweather.tenki.TenkiRole.SECTION_FRAME
+        R.drawable.ic_notifications -> org.breezyweather.tenki.TenkiRole.SECTION_OUTWARD
+        R.drawable.ic_widgets -> org.breezyweather.tenki.TenkiRole.SECTION_WORDS
+        R.drawable.ic_location -> org.breezyweather.tenki.TenkiRole.SECTION_FRAME
+        R.drawable.ic_factory -> org.breezyweather.tenki.TenkiRole.SECTION_CONTROLS
+        R.drawable.ic_bug_report -> org.breezyweather.tenki.TenkiRole.SECTION_WARNING
+        else -> return null
+    }
+    return androidx.compose.ui.graphics.Color(ui.role(role))
 }

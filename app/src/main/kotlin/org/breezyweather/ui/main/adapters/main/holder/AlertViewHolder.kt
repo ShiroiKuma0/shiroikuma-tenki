@@ -72,6 +72,8 @@ class AlertViewHolder(parent: ViewGroup) : AbstractMainCardViewHolder(
         itemAnimationEnabled: Boolean,
     ) {
         super.onBindView(activity, location, provider, listAnimationEnabled, itemAnimationEnabled)
+        // shiroikuma fork: the house ground, framed in red rather than tinted pink
+        org.breezyweather.tenki.TenkiViewTheme.paintMainCard(activity, itemView as? com.google.android.material.card.MaterialCardView, alert = true)
 
         // Don’t show if alertList only contains alerts in the past
         if (location.weather?.alertList?.any { it.endDate == null || it.endDate!!.time > Date().time } == true) {

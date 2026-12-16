@@ -813,4 +813,13 @@
     <string name="content_provider_permission_label">白い熊 天気のデータを読み込む</string>
     <string name="content_provider_permission_description">白い熊 天気の天気情報を入手。ここには現在地などの座標が含まれます</string>
     <string name="pressure_standard">通常</string>
+    <!-- shiroikuma fork: strings the fork added or upstream left untranslated -->
+    <string name="message_please_wait_refresh">更新が終わるまでお待ちください</string>
+    <string name="settings_main_background_title">天気に合わせた背景</string>
+    <string name="settings_source_api_key_invalid">値の形式が正しくありません</string>
+    <string name="settings_weather_source_no_longer_exists">%s（提供終了）</string>
+    <string name="settings_weather_sources_available">情報源を追加</string>
+    <string name="settings_weather_sources_primary">%s（主な情報源）</string>
+    <string name="settings_weather_sources_reorder">%sの順序を変更</string>
+    <string name="settings_weather_sources_selected">この順に表示</string>
 </resources>

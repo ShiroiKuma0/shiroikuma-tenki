@@ -26,8 +26,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
-import android.widget.ImageView
-import androidx.appcompat.widget.ActionMenuView
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
@@ -40,6 +38,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import breezyweather.domain.location.model.Location
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import org.breezyweather.R
 import org.breezyweather.common.activities.BreezyActivity
@@ -58,6 +57,10 @@ import org.breezyweather.databinding.FragmentHomeBinding
 import org.breezyweather.domain.location.model.getPlace
 import org.breezyweather.domain.settings.SettingsManager
 import org.breezyweather.ui.common.widgets.SwipeSwitchLayout
+import org.breezyweather.common.utils.helpers.SnackbarHelper
+import org.breezyweather.tenki.TenkiLocationTabBar
+import org.breezyweather.tenki.TenkiRefreshDialog
+import org.breezyweather.tenki.TenkiRefreshProgress
 import org.breezyweather.ui.main.MainActivity
 import org.breezyweather.ui.main.MainActivityViewModel
 import org.breezyweather.ui.main.adapters.main.MainAdapter
@@ -137,7 +140,58 @@ class HomeFragment : MainModuleFragment() {
         weatherView.setDrawable(false)
     }
 
+    private var refreshDialog: TenkiRefreshDialog? = null
+    private val refreshDialogCloser = Runnable { closeRefreshDialog() }
+
+    private fun closeRefreshDialog() {
+        refreshDialog?.dismiss()
+        refreshDialog = null
+        TenkiRefreshProgress.clear()
+    }
+
+    /**
+     * shiroikuma fork: open, update or close the refresh progress dialog. Hidden, it stays away
+     * until the next refresh; a refresh that ended cleanly closes it on its own after a moment,
+     * one with a failure waits for Close, so that the reader sees which source failed.
+     */
+    private fun showRefreshProgress(state: TenkiRefreshProgress.State?) {
+        binding.root.removeCallbacks(refreshDialogCloser)
+        if (state == null || state.hidden) {
+            refreshDialog?.dismiss()
+            refreshDialog = null
+            return
+        }
+        val dialog = refreshDialog ?: TenkiRefreshDialog(
+            requireContext(),
+            onHide = { TenkiRefreshProgress.hide() },
+            onCancel = { viewModel.cancelRefresh() },
+            onClose = { closeRefreshDialog() },
+            onAction = { key ->
+                if (key == TenkiRefreshProgress.KEY_KACHELMANN) {
+                    viewModel.currentLocation.value?.location?.let { location ->
+                        org.breezyweather.tenki.kachelmann.TenkiKachelmannActivity.start(
+                            requireContext(),
+                            location.formattedId,
+                            location.city,
+                            org.breezyweather.tenki.kachelmann.TenkiKachelmann.knownUrl(requireContext(), location)
+                        )
+                    }
+                }
+            }
+        ).also {
+            refreshDialog = it
+            it.show()
+        }
+        dialog.render(state)
+        if (state.finished && state.failed == 0 && !state.cancelled) {
+            binding.root.postDelayed(refreshDialogCloser, 1200)
+        }
+    }
+
     override fun onDestroyView() {
+        binding.root.removeCallbacks(refreshDialogCloser)
+        refreshDialog?.dismiss()
+        refreshDialog = null
         super.onDestroyView()
         adapter = null
         binding.recyclerView.clearOnScrollListeners()
@@ -203,11 +257,24 @@ class HomeFragment : MainModuleFragment() {
             when (menuItem.itemId) {
                 R.id.action_edit -> callback?.onEditIconClicked()
                 R.id.action_open_in_other_app -> callback?.onOpenInOtherAppIconClicked()
+                R.id.action_tenki_more -> showMoreMenu()
             }
             true
         }
         binding.toolbar.menu.findItem(R.id.action_edit).isVisible = false
         binding.toolbar.menu.findItem(R.id.action_open_in_other_app).isVisible = false
+        binding.toolbar.menu.findItem(R.id.action_tenki_more)?.isVisible = false
+        // shiroikuma fork: the pencil and the ⋮ in the accent, like the ≡ and the title
+        org.breezyweather.tenki.TenkiUiState.getInstance(requireContext()).takeIf { it.enabled }?.let { ui ->
+            listOf(R.id.action_edit, R.id.action_tenki_more).forEach { id ->
+                binding.toolbar.menu.findItem(id)?.let {
+                    androidx.core.view.MenuItemCompat.setIconTintList(
+                        it,
+                        android.content.res.ColorStateList.valueOf(ui.accentColor)
+                    )
+                }
+            }
+        }
         // Needed to get the icon to show the correct color depending on dark mode
         binding.toolbar.overflowIcon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_more_vert)
         bindTenkiUiLongPress()
@@ -278,18 +345,46 @@ class HomeFragment : MainModuleFragment() {
             updatePreviewSubviews()
         }
 
+        // shiroikuma fork: the location tabs follow the list and the selected location.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                combine(viewModel.validLocationList, viewModel.currentLocation) { list, current ->
+                    list to current?.location?.formattedId
+                }.collect { (list, currentId) ->
+                    binding.locationTabs.setTabs(
+                        tabs = list.map { location ->
+                            TenkiLocationTabBar.Tab(
+                                title = (if (location.isCurrentPosition) "⊙ " else "") +
+                                    location.getPlace(requireContext()),
+                                isSelected = location.formattedId == currentId
+                            )
+                        },
+                        onSelect = { index ->
+                            viewModel.validLocationList.value.getOrNull(index)?.let {
+                                viewModel.setLocation(it.formattedId)
+                            }
+                        },
+                        onReorder = { from, to -> viewModel.swapLocations(from, to) },
+                        onMenu = { index, anchor -> showLocationTabMenu(index, anchor) },
+                        onNew = { (requireActivity() as MainActivity).onSearchBarClicked() }
+                    )
+                }
+            }
+        }
+
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.currentLocation.collect {
                     if (it?.location != null) {
                         binding.toolbar.menu.findItem(R.id.action_edit).isVisible = true
-                        binding.toolbar.menu.findItem(R.id.action_open_in_other_app).isVisible = true
+                        binding.toolbar.menu.findItem(R.id.action_tenki_more)?.isVisible = true
                         // The overflow button does not exist until something is in it
                         bindTenkiUiLongPress()
                         binding.emptyText.visibility = if (it.location.weather != null) View.GONE else View.VISIBLE
                     } else {
                         binding.toolbar.menu.findItem(R.id.action_edit).isVisible = false
                         binding.toolbar.menu.findItem(R.id.action_open_in_other_app).isVisible = false
+                        binding.toolbar.menu.findItem(R.id.action_tenki_more)?.isVisible = false
                         binding.emptyText.visibility = View.GONE
                     }
                     if (it?.location != lastCurrentLocation) {
@@ -297,6 +392,13 @@ class HomeFragment : MainModuleFragment() {
                         lastCurrentLocation = it?.location
                     }
                 }
+            }
+        }
+
+        // shiroikuma fork: the progress dialog of a refresh started by hand
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                TenkiRefreshProgress.state.collect { state -> showRefreshProgress(state) }
             }
         }
 
@@ -333,6 +435,73 @@ class HomeFragment : MainModuleFragment() {
     }
 
     // control.
+    /**
+     * shiroikuma fork: the menu of a location tab — its weather sources, and delete (with the same
+     * guards and the same Undo as a swipe in the location list).
+     */
+    private fun showMoreMenu() {
+        val anchor = binding.toolbar.findViewById<View>(R.id.action_tenki_more) ?: binding.toolbar
+        org.breezyweather.tenki.TenkiPillMenu.show(
+            anchor,
+            listOf(
+                org.breezyweather.tenki.TenkiPillMenu.Item(
+                    label = getString(R.string.action_open_in_other_app),
+                    icon = R.drawable.ic_open_in_new,
+                    opensSomething = true
+                ) { callback?.onOpenInOtherAppIconClicked() }
+            )
+        )
+    }
+
+    private fun showLocationTabMenu(index: Int, anchor: View) {
+        val location = viewModel.validLocationList.value.getOrNull(index) ?: return
+        val ui = org.breezyweather.tenki.TenkiUiState.getInstance(requireContext())
+        org.breezyweather.tenki.TenkiPillMenu.show(
+            anchor,
+            listOf(
+                org.breezyweather.tenki.TenkiPillMenu.Item(
+                    label = getString(R.string.settings_weather_sources),
+                    icon = R.drawable.tenki_ic_tune,
+                    iconColor = ui.accentColor,
+                    opensSomething = true
+                ) {
+                    if (viewModel.loading.value) {
+                        SnackbarHelper.showSnackbar(getString(R.string.message_please_wait_refresh))
+                    } else {
+                        viewModel.openChooseWeatherSourcesDialog(location)
+                    }
+                },
+                org.breezyweather.tenki.TenkiPillMenu.Item(
+                    label = getString(R.string.action_delete),
+                    icon = R.drawable.tenki_ic_delete,
+                    destructive = true
+                ) {
+                    when {
+                        viewModel.validLocationList.value.size <= 1 -> SnackbarHelper.showSnackbar(
+                            getString(R.string.location_message_list_cannot_be_empty)
+                        )
+                        viewModel.loading.value -> SnackbarHelper.showSnackbar(
+                            getString(R.string.message_please_wait_refresh)
+                        )
+                        else -> {
+                            val position = viewModel.validLocationList.value.indexOfFirst {
+                                it.formattedId == location.formattedId
+                            }
+                            if (position >= 0) {
+                                val deleted = viewModel.deleteLocation(position)
+                                SnackbarHelper.showSnackbar(
+                                    content = getString(R.string.location_message_deleted),
+                                    action = getString(R.string.action_undo),
+                                    listener = { viewModel.addLocation(deleted, position) }
+                                )
+                            }
+                        }
+                    }
+                }
+            )
+        )
+    }
+
     fun updateViews(location: Location? = viewModel.currentLocation.value?.location) {
         ensureResourceProvider()
         updateDarkMode(location)
@@ -367,6 +536,11 @@ class HomeFragment : MainModuleFragment() {
 
         binding.recyclerView.setOnTouchListener(null)
 
+        // shiroikuma fork: the same place again (its sources reordered, added or removed, or its
+        // weather refreshed) keeps the page where it was; only another place starts at the top
+        val samePlace = location.formattedId == lastCurrentLocation?.formattedId
+        if (samePlace) (binding.recyclerView.layoutManager as? org.breezyweather.ui.main.layouts.MainLayoutManager)?.keepPlaceOnce()
+
         val listAnimationEnabled = SettingsManager
             .getInstance(requireContext())
             .isCardsFadeInEnabled
@@ -387,7 +561,7 @@ class HomeFragment : MainModuleFragment() {
         scrollListener!!.postReset(binding.recyclerView)
 
         // TODO: What's the purpose of this?
-        if (!listAnimationEnabled) {
+        if (!listAnimationEnabled && !samePlace) {
             binding.recyclerView.alpha = 0f
             recyclerViewAnimator = MainModuleUtils.getEnterAnimator(
                 binding.recyclerView,
@@ -543,17 +717,14 @@ class HomeFragment : MainModuleFragment() {
         }
         binding.toolbar.post {
             if (!isAdded) return@post
+            // The pencil's and the ≡'s long-press labels in the house look; the ⋮ is ours below
+            org.breezyweather.tenki.TenkiViewTheme.houseTooltips(binding.toolbar)
             binding.toolbar.children
                 .filterIsInstance<ImageButton>()
                 .firstOrNull()
                 ?.setOnLongClickListener(openTenkiUi)
-            binding.toolbar.children
-                .filterIsInstance<ActionMenuView>()
-                .firstOrNull()
-                ?.children
-                ?.filterIsInstance<ImageView>()
-                ?.lastOrNull()
-                ?.setOnLongClickListener(openTenkiUi)
+            // Our ⋮ is a menu action (a text view, not an image): found by its id
+            binding.toolbar.findViewById<View>(R.id.action_tenki_more)?.setOnLongClickListener(openTenkiUi)
         }
     }
 

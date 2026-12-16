@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
@@ -56,6 +57,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -316,8 +318,11 @@ fun DetailsDropdownMenu(
             // Workaround until the missing spacing is fixed upstream
             Spacer(modifier = Modifier.height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding() * 2))
             detailScreenEntries.forEachIndexed { i, item ->
-                FloatingActionButtonMenuItem(
+                // shiroikuma fork: the house menu look — outlined pills, the chart shown in the thick frame
+                org.breezyweather.ui.common.composables.TenkiMenuPill(
                     modifier = Modifier
+                        .padding(vertical = 3.dp)
+                        .width(240.dp)
                         .semantics {
                             isTraversalGroup = true
                             // Add a custom a11y action to allow closing the menu when focusing
@@ -336,12 +341,13 @@ fun DetailsDropdownMenu(
                                     )
                             }
                         },
+                    label = item.getName(context),
+                    icon = item.iconId,
+                    chosen = item == selectedChart,
                     onClick = {
                         setSelectedChart(item)
                         fabMenuExpanded = false
-                    },
-                    icon = { Icon(painterResource(item.iconId), contentDescription = null) },
-                    text = { Text(text = item.getName(context)) }
+                    }
                 )
             }
         }

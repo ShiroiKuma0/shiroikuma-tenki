@@ -329,7 +329,7 @@ internal fun Switch(
             }
         },
         trailingContent = {
-            androidx.compose.material3.Switch(
+            org.breezyweather.ui.tenki.Switch(
                 checked = selected,
                 onCheckedChange = {
                     onClick()

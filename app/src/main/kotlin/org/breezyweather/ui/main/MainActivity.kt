@@ -183,6 +183,21 @@ class MainActivity : BreezyActivity(), HomeFragment.Callback, ManagementFragment
         viewModel.updateLocation(location, oldLocation)
     }
 
+    /**
+     * shiroikuma fork: a card rearranged or dropped one of the location's sources. Saved as it is,
+     * with no refresh: every source's charts are already on hand, only their order or number changed.
+     */
+    fun tenkiChangeSources(formattedId: String, change: (Location) -> Location) {
+        val old = viewModel.validLocationList.value.firstOrNull { it.formattedId == formattedId } ?: return
+        viewModel.updateLocation(change(old), old)
+    }
+
+    /** shiroikuma fork: the location's sources dialog, opened straight on [feature]'s picker. */
+    fun tenkiOpenSourcePicker(formattedId: String, feature: String) {
+        val location = viewModel.validLocationList.value.firstOrNull { it.formattedId == formattedId } ?: return
+        viewModel.openChooseWeatherSourcesDialog(location, feature)
+    }
+
     fun deleteLocation(location: Location) {
         if (locationListSize() > 1) {
             val position: Int = viewModel.validLocationList.value.indexOfFirst {

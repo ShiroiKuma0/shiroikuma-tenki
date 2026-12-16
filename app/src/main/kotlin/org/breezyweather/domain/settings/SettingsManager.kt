@@ -64,6 +64,8 @@ class SettingsManager private constructor(
         const val DEFAULT_CARD_DISPLAY = "nowcast" +
             "&hourly_forecast" +
             "&daily_forecast" +
+            "&climate" +
+            "&climate_year" +
             "&precipitation" +
             "&wind" +
             "&air_quality" +
@@ -287,11 +289,39 @@ class SettingsManager private constructor(
                 .putString("card_display", CardDisplay.toValue(value))
                 .apply()
         }
-        get() = CardDisplay
-            .toCardDisplayList(
-                config.getString("card_display", DEFAULT_CARD_DISPLAY)
-            )
-            .toMutableList()
+        get() {
+            // shiroikuma fork: the long-term averages card is new, so a list saved before it existed
+            // gets it once, right under the daily forecast. Once only: taken out later, it stays out.
+            if (!config.getBoolean("tenki_climate_card_added", false)) {
+                config.getString("card_display", null)?.let { stored ->
+                    val ids = stored.split("&").filter { it.isNotEmpty() }.toMutableList()
+                    if (CardDisplay.CARD_CLIMATE.id !in ids) {
+                        val daily = ids.indexOf(CardDisplay.CARD_DAILY_FORECAST.id)
+                        ids.add(if (daily >= 0) daily + 1 else ids.size, CardDisplay.CARD_CLIMATE.id)
+                        config.edit().putString("card_display", ids.joinToString("&")).apply()
+                    }
+                }
+                config.edit().putBoolean("tenki_climate_card_added", true).apply()
+            }
+            // The year at a glance came one build later, and goes under the averages the same way
+            if (!config.getBoolean("tenki_climate_year_card_added", false)) {
+                config.getString("card_display", null)?.let { stored ->
+                    val ids = stored.split("&").filter { it.isNotEmpty() }.toMutableList()
+                    if (CardDisplay.CARD_CLIMATE_YEAR.id !in ids) {
+                        val after = ids.indexOf(CardDisplay.CARD_CLIMATE.id)
+                            .takeIf { it >= 0 } ?: ids.indexOf(CardDisplay.CARD_DAILY_FORECAST.id)
+                        ids.add(if (after >= 0) after + 1 else ids.size, CardDisplay.CARD_CLIMATE_YEAR.id)
+                        config.edit().putString("card_display", ids.joinToString("&")).apply()
+                    }
+                }
+                config.edit().putBoolean("tenki_climate_year_card_added", true).apply()
+            }
+            return CardDisplay
+                .toCardDisplayList(
+                    config.getString("card_display", DEFAULT_CARD_DISPLAY)
+                )
+                .toMutableList()
+        }
 
     var dailyTrendDisplayList: List<DailyTrendDisplay>
         set(value) {

@@ -156,6 +156,12 @@
             </intent-filter>
         </activity>
 
+        <!-- shiroikuma fork: Kachelmannwetter's page by hand, past its browser check -->
+        <activity
+            android:name=".tenki.kachelmann.TenkiKachelmannActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Black.NoTitleBar" />
+
         <activity android:name=".ui.search.SearchActivity"
             android:label="@string/action_search"
             android:theme="@style/BreezyWeatherTheme.Search"

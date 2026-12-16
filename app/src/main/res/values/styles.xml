@@ -2,6 +2,10 @@
 
     <!-- app theme -->
     <style name="BreezyWeatherTheme" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+        <!-- shiroikuma fork: AppCompat's long-press label (below Android 8) black with a yellow frame;
+             from Android 8 on, TenkiViewTheme.houseTooltips draws its own -->
+        <item name="tooltipFrameBackground">@drawable/tenki_tooltip</item>
+        <item name="tooltipForegroundColor">@color/md_theme_primary</item>
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>

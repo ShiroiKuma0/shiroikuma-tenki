@@ -36,6 +36,8 @@ import org.breezyweather.tenki.TenkiUiConfig
 import org.breezyweather.tenki.TenkiViewTheme
 import org.breezyweather.ui.common.widgets.trend.item.AbsTrendItemView
 import org.breezyweather.ui.main.widgets.NestedHorizontalRecyclerView
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Trend recycler view.
@@ -109,8 +111,39 @@ class TrendRecyclerView @JvmOverloads constructor(
     private val mScaleDetector = ScaleGestureDetector(
         context,
         object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+                pinchAxis = null
+                pinchStartSpanX = detector.currentSpanX
+                pinchStartSpanY = detector.currentSpanY
+                return true
+            }
+
             override fun onScale(detector: ScaleGestureDetector): Boolean {
-                val next = (storedZoom * detector.scaleFactor)
+                // shiroikuma fork: a pinch goes one way only, decided by the way the fingers first
+                // spread — sideways for the column width, up and down for the chart's height. Until
+                // it has decided, nothing moves and the detector keeps measuring from the start.
+                val axis = pinchAxis ?: run {
+                    val dx = abs(detector.currentSpanX - pinchStartSpanX)
+                    val dy = abs(detector.currentSpanY - pinchStartSpanY)
+                    if (maxOf(dx, dy) < context.dpToPx(PINCH_DECIDE_DIP)) return false
+                    (if (dy > dx && heightGetter != null) PinchAxis.VERTICAL else PinchAxis.HORIZONTAL)
+                        .also { pinchAxis = it }
+                }
+                if (axis == PinchAxis.VERTICAL) {
+                    val previous = detector.previousSpanY
+                    if (previous <= 0f) return true
+                    val factor = detector.currentSpanY / previous
+                    val current = heightGetter?.invoke() ?: return true
+                    val next = (current * factor).roundToInt().coerceIn(MINIMUM_HEIGHT_DIP, MAXIMUM_HEIGHT_DIP)
+                    if (next != current) {
+                        heightSetter?.invoke(next)
+                        onChartHeightChanged?.invoke(next)
+                    }
+                    return true
+                }
+                val previous = detector.previousSpanX
+                if (previous <= 0f) return true
+                val next = (storedZoom * detector.currentSpanX / previous)
                     .toInt()
                     .coerceIn(TenkiUiConfig.MINIMUM_COLUMN_ZOOM, TenkiUiConfig.MAXIMUM_COLUMN_ZOOM)
                 if (next == storedZoom) return true
@@ -121,6 +154,24 @@ class TrendRecyclerView @JvmOverloads constructor(
             }
         }
     )
+
+    private enum class PinchAxis { HORIZONTAL, VERTICAL }
+    private var pinchAxis: PinchAxis? = null
+    private var pinchStartSpanX = 0f
+    private var pinchStartSpanY = 0f
+
+    /**
+     * shiroikuma fork: where this chart's height lives, in dp — each card keeps its own. Null leaves
+     * the vertical pinch off and every pinch sideways.
+     */
+    var heightGetter: (() -> Int)? = null
+    var heightSetter: ((Int) -> Unit)? = null
+
+    /**
+     * shiroikuma fork: told the new height, in dp, after a vertical pinch has stored it — the card
+     * applies it to every chart it stacks, this one included.
+     */
+    var onChartHeightChanged: ((Int) -> Unit)? = null
 
     /**
      * shiroikuma fork: told that this chart's zoom level has moved.
@@ -302,6 +353,8 @@ class TrendRecyclerView @JvmOverloads constructor(
     }
 
     init {
+        // shiroikuma fork: both spans are wanted, so the quick-scale double-tap stays out of it
+        mScaleDetector.isQuickScaleEnabled = false
         setWillNotDraw(false)
         // The room reserved by [scrollToAnchor] is scrolled through, not held empty: the columns
         // beyond it are drawn and laid out rather than cut off at the padding
@@ -426,6 +479,27 @@ class TrendRecyclerView @JvmOverloads constructor(
     }
 
     companion object {
+        private const val PINCH_DECIDE_DIP = 12f
+        const val MINIMUM_HEIGHT_DIP = 120
+        const val MAXIMUM_HEIGHT_DIP = 900
+
+        /**
+         * shiroikuma fork: one height for a card's stacked charts, pinched from any of them. The
+         * height is stored through [set] and read through [get], in dp — each card keeps its own.
+         */
+        fun linkHeights(charts: List<TrendRecyclerView>, get: () -> Int, set: (Int) -> Unit) {
+            charts.forEach { chart ->
+                chart.heightGetter = get
+                chart.heightSetter = set
+                chart.onChartHeightChanged = { dp ->
+                    charts.forEach { other ->
+                        other.layoutParams = other.layoutParams.apply {
+                            height = other.context.dpToPx(dp.toFloat()).toInt()
+                        }
+                    }
+                }
+            }
+        }
         /**
          * shiroikuma fork: make a card's stacked charts scroll as one.
          *
@@ -457,6 +531,6 @@ class TrendRecyclerView @JvmOverloads constructor(
         private const val LINE_WIDTH_DIP = 1
         private const val TEXT_SIZE_DIP = 12
         private const val TEXT_MARGIN_DIP = 2
-        const val ITEM_MARGIN_BOTTOM_DIP = 16
+        const val ITEM_MARGIN_BOTTOM_DIP = 4
     }
 }

@@ -135,7 +135,8 @@ class LocationHolder(
             item = mBinding.item,
             titles = listOf(mBinding.title1),
             bodies = listOf(mBinding.title2),
-            icons = listOf(mBinding.sortButton)
+            icons = listOf(mBinding.sortButton),
+            alerted = model.alerts > 0
         )
 
         mBinding.container.setOnClickListener { mClickListener(model.location.formattedId) }
