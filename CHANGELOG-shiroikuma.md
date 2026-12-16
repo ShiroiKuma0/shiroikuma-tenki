@@ -6,6 +6,19 @@ only, newest on top; upstream’s own history stays in its `CHANGELOG.md`, untou
 
 Releases are named `<upstream version>+NNN`; each section says which upstream release it is built on.
 
+## 6.2.2+041 — 2026-12-16
+
+### 白い熊 天気
+
+- **The refresh dialog keeps its buttons on screen.** When the list of steps is taller than the
+  screen — 34 steps on an unfolded Galaxy Z Fold6 — the list now shrinks to the room left and
+  scrolls, instead of pushing the buttons out of the window: *Cancel* and *Hide* stay visible
+  while the refresh runs, *Close* once it is done.
+
+### Upstream Breezy Weather
+
+- Nothing new: still built on v6.2.2.
+
 ## 6.2.2+040 — 2026-12-16
 
 ### 白い熊 天気
