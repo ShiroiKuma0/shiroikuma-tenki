@@ -40,8 +40,9 @@ object TenkiLanguage {
         "da" to "DK", "de" to "DE", "el" to "GR", "en" to "US", "es" to "ES", "et" to "EE", "fa" to "IR",
         "fi" to "FI", "fr" to "FR", "ga" to "IE", "gl" to "ES", "he" to "IL", "hr" to "HR", "hu" to "HU",
         "id" to "ID", "it" to "IT", "ja" to "JP", "kn" to "IN", "ko" to "KR", "lt" to "LT", "lv" to "LV",
-        "nl" to "NL", "pl" to "PL", "pt" to "PT", "ro" to "RO", "ru" to "RU", "sk" to "SK", "sr" to "RS",
-        "sv" to "SE", "ta" to "IN", "th" to "TH", "tr" to "TR", "uk" to "UA", "vi" to "VN"
+        "mk" to "MK", "nl" to "NL", "pl" to "PL", "pt" to "PT", "ro" to "RO", "ru" to "RU", "sk" to "SK",
+        "sr" to "RS", "sv" to "SE", "ta" to "IN", "th" to "TH", "tr" to "TR", "uk" to "UA", "ur" to "PK",
+        "vi" to "VN"
     )
 
     fun declaredTags(context: Context): List<String> {

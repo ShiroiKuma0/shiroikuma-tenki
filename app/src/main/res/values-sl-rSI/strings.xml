@@ -747,8 +747,8 @@
     <string name="about_contribution_WangDaYeeeeee">Razvijalec izvirnega projekta Geometric Weather</string>
     <string name="about_contribution_designer">Oblikovalec logotipa</string>
     <string name="about_open_link_message">Odpri %s?</string>
-    <string name="content_provider_permission_label">Preberi podatke aplikacije Breezy Weather</string>
-    <string name="content_provider_permission_description">Pridobivanje vremenskih podatkov iz aplikacije Breezy Weather, vključno s koordinatami dodanih lokacij, na primer trenutne lokacije</string>
+    <string name="content_provider_permission_label">Preberi podatke aplikacije 白い熊 天気</string>
+    <string name="content_provider_permission_description">Pridobivanje vremenskih podatkov iz aplikacije 白い熊 天気, vključno s koordinatami dodanih lokacij, na primer trenutne lokacije</string>
     <string name="common_weather_text_mostly_clear">Pretežno jasno</string>
     <string name="common_weather_text_mostly_cloudy">Pretežno oblačno</string>
     <string name="common_weather_text_overcast">Oblačno</string>

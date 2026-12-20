@@ -759,8 +759,8 @@
     <string name="about_no_new_updates">Нема нови ажурирања</string>
     <string name="about_update_check_eol">Оваа верзија на Android повеќе не е поддржана</string>
     <string name="about_open_link_message">Да се отвори %s?</string>
-    <string name="content_provider_permission_label">Читање податоци од Breezy Weather</string>
-    <string name="content_provider_permission_description">добивање временски информации од Breezy Weather, вклучително и координатите на вашите локации, како тековната локација ако сте ја додале</string>
+    <string name="content_provider_permission_label">Читање податоци од 白い熊 天気</string>
+    <string name="content_provider_permission_description">добивање временски информации од 白い熊 天気, вклучително и координатите на вашите локации, како тековната локација ако сте ја додале</string>
     <string name="common_weather_text_mostly_cloudy">Претежно облачно</string>
     <string name="common_weather_text_sand_storm">Песочна бура</string>
     <string name="common_weather_text_mist">Измаглица</string>

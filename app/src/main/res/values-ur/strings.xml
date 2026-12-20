@@ -710,8 +710,8 @@
     <string name="about_contribution_WangDaYeeeeee">اصل منصوبہ ‫Geometric Weather کا مہیا کار</string>
     <string name="about_contribution_designer">شبیہ نمونہ ساز</string>
     <string name="about_open_link_message">‫%s کو کھولا جائے؟</string>
-    <string name="content_provider_permission_label">‫Breezy Weather کوائف پڑھیے</string>
-    <string name="content_provider_permission_description">‫Breezy Weather کی جانب سے موسمی معلومات حاصل کیجیے، بشمول آپ کے مقام کے نقاط، جیسے کہ آپ کا موجودہ محل وقوع اگر آپ نے شامل کیا ہو</string>
+    <string name="content_provider_permission_label">‫白い熊 天気 کوائف پڑھیے</string>
+    <string name="content_provider_permission_description">‫白い熊 天気 کی جانب سے موسمی معلومات حاصل کیجیے، بشمول آپ کے مقام کے نقاط، جیسے کہ آپ کا موجودہ محل وقوع اگر آپ نے شامل کیا ہو</string>
     <string name="common_weather_text_clear_sky">صاف آسمان</string>
     <string name="common_weather_text_mostly_clear">زیادہ تر صاف</string>
     <string name="common_weather_text_partly_cloudy">جزو اً ابر آلود</string>

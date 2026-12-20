@@ -45,7 +45,7 @@ import org.breezyweather.domain.source.SelectableSource
 fun MultiSourceViewWithContinents(
     title: String,
     selectedKeys: ImmutableList<String>,
-    sourceList: ImmutableMap<Int, ImmutableList<SelectableSource>>>,
+    sourceList: ImmutableMap<Int, ImmutableList<SelectableSource>>,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     colors: ListItemColors = ListItemDefaults.colors(containerColor = Color.Transparent),

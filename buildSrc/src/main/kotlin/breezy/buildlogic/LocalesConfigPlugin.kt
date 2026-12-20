@@ -16,8 +16,8 @@ private val emptyResourcesElement = "<resources>\\s*</resources>|<resources/>".t
 /** shiroikuma fork: the short list — see the filter below. English is the default resources. */
 private val TENKI_LANGUAGES = setOf(
     "ar", "az", "be", "bg", "bs", "ca", "cs", "da", "de", "el", "eo", "es", "et", "fa", "fi", "fr",
-    "ga", "gl", "he", "hr", "hu", "id", "it", "ja", "kn", "ko", "lt", "lv", "nl", "pl", "pt", "ro",
-    "ru", "sk", "sr", "sv", "ta", "th", "tr", "uk", "vi", "zh-CN", "zh-TW"
+    "ga", "gl", "he", "hr", "hu", "id", "it", "ja", "kn", "ko", "lt", "lv", "mk", "nl", "pl", "pt",
+    "ro", "ru", "sk", "sl-SI", "sr", "sv", "ta", "th", "tr", "uk", "ur", "vi", "zh-CN", "zh-TW"
 )
 
 private val valuesPrefix = "values(-(b\\+)?)?".toRegex()

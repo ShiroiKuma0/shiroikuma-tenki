@@ -814,6 +814,10 @@
     <string name="content_provider_permission_description">白い熊 天気の天気情報を入手。ここには現在地などの座標が含まれます</string>
     <string name="pressure_standard">通常</string>
     <!-- shiroikuma fork: strings the fork added or upstream left untranslated -->
+    <string name="action_reset_to_default">初期設定に戻す</string>
+    <string name="settings_appearance_date_format">日付の形式</string>
+    <string name="settings_appearance_date_format_description">常に地域に基づく設定に従います</string>
+    <string name="settings_appearance_date_format_tip">日付の形式を変えるには、言語を変更してください</string>
     <string name="message_please_wait_refresh">更新が終わるまでお待ちください</string>
     <string name="settings_main_background_title">天気に合わせた背景</string>
     <string name="settings_source_api_key_invalid">値の形式が正しくありません</string>
