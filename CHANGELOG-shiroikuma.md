@@ -6,6 +6,77 @@ only, newest on top; upstream’s own history stays in its `CHANGELOG.md`, untou
 
 Releases are named `<upstream version>+NNN`; each section says which upstream release it is built on.
 
+## Unreleased
+
+### 白い熊 天気
+
+- **Rebased onto Breezy Weather 6.2.3.** Everything of ours carries over. Where upstream reworked
+  the same code, both are kept:
+  - **Wind gusts on the hourly wind chart.** Upstream’s new gusts bar and its value pill are drawn
+    in our meteogram view, behind the wind bar. Gusts take the accent colour like the wind arrows
+    do. The scale counts the past hours we show, not just the hours ahead.
+  - **Our chart margins stay.** Upstream’s new compact top margin is not used: both of our
+    readings sit above their curves, so every chart needs the full clearance. Upstream’s
+    font-scale factor is applied to it.
+  - **ČHMÚ ALADIN.** Upstream now lists the three ČHMÚ ALADIN models itself, next to two new
+    GeoSphere ones. Our names stay: “ČHMÚ ALADIN Seamless”, “… Central Europe 2 km”,
+    “… Czechia 1 km”.
+  - **The source pickers** use upstream’s new source record (name, availability, privacy-policy
+    link) in place of the old triple.
+- **Three more app languages: Macedonian, Slovenian and Urdu.** Upstream’s translations of all
+  three are now complete, so they join the language list on the UI page and the system’s per-app
+  language list. Their two content-provider strings carry our name. Their flags — North
+  Macedonia, Slovenia, Pakistan — are drawn by us in the waving style of the others
+  (“`tools/flags/`”: our own SVGs, laid into the Czech flag’s wave and shading).
+- **Japanese for upstream’s four new strings** — “Reset to default” and the date-format entry in
+  the language settings. Upstream supplies the Czech for them.
+
+### Upstream Breezy Weather 6.2.3
+
+#### Improvements and fixes
+- Main screen settings - You can now reset blocks, daily trends, hourly trends to default order
+- Main screen - Forecast charts - Add daily/hourly wind gusts
+- Main screen - Forecast charts - Remove excessive margin at the top of some charts
+- Main screen - Forecast charts - Make threshold lines draw on top of chart instead of behind
+- Main screen - Forecast charts - Accessibility: texts will now take into account system font scale
+- Main screen - Forecast charts - Fix missing Daily Wind tab when there is no precipitation in the whole period
+- Main screen - Forecast charts - Fix last tab sometimes going beyond the block border
+- Main screen - Nowcasting - The threshold description texts when font size is high will no longer overlap each other
+- Main screen - Nowcasting - The nowcasting description text will no longer overlap with the chart
+- Details - Conditions - Add a tooltip in case the text is truncated
+- Live Wallpaper - Performance improvements (feedback appreciated!) (@Adenics)
+- Notifications - Dismiss old today/tomorrow/nowcasting notifications if no longer relevant
+- Widget - Clock + Daily (Vertical) - Temperature style - Now opens calendar when tapping on the date
+- Widget - Text - Custom subtitle is no longer truncated at 1 line, when right-aligned
+- Per-app language is now correctly remembered (@zbigniewfr)
+
+#### Sources
+- AEMET - Fix refresh issue
+- AEMET - Supply a new bundled API key valid for 3 months
+- BMKG - Should now work without any API key or token
+- Bright Sky (DWD) - Fix missing hourly pressure
+- Cyprus Department of Meteorology - Added as a new source for Cyprus (@sashkent3)
+- Gadgetbridge - Add pressure, cloud cover, and dewpoint (@ThomasKuehne)
+- Geosphere - Update to newer endpoint
+- MET IE - Fix icons sometimes being wrongly shown as thunderstorms
+- MET IE - Fix failure when only used as an alert source
+- MET Norway - Add wind gusts
+- NWS - Fix “Outdated data” error for some oversea territories when used as a current source
+- Open-Meteo - Update selectable weather models
+- PAGASA - No longer find a more distant station when one is outdated: will now consistently use the same station and report an outdated data error instead
+- Pollen Information - Add missing pollens: ash, chestnut, linden, plantain, sorrel
+- SMHI - Add precipitation probability and snow probability
+
+#### Technical
+- Default address lookup source for newly added current location is now Android Geocoder (when it is available) for standard versions of the app, to relieve a bit the load on the Nominatim source
+- Remove support for Android 6
+- Target Android 17.2
+- Add pollen levels to datasharing lib
+- Remove unused `READ_APP_SPECIFIC_LOCALES` permission
+
+#### Translations
+- Translations updated
+
 ## 6.2.2+041 — 2026-12-16
 
 ### 白い熊 天気
